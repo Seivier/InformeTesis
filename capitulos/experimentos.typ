@@ -257,13 +257,17 @@ E1/E2 procesaron 492 tareas y E4 otras 427: las 919 combinaciones previstas
 recibieron un resultado o un fallo con causa. Tras la auditoría, 662 salidas
 quedaron completas, cuatro conservaron errores parciales de métrica y 253
 fallaron. Estas últimas comprenden 200 particiones incompletas, 51 particiones
-no conexas y dos rechazos de tetraedros degenerados por el lector nativo. Un
+no conexas y dos rechazos de Cavidades por un sistema de circunsfera
+declarado singular. Un
 fallo no cuenta como una observación geométrica válida.
 
 Cavidades completó las 60 mallas sintéticas principales y las 72 ejecuciones
 adicionales de órdenes. En la muestra real aceptó 58 de 60 modelos estratificados,
-además de la referencia suplementaria. Rechazó los modelos 37274 y 314440 por
-volumen tetraédrico degenerado en la aritmética del lector. Face sin reparación
+además de la referencia suplementaria. Rechazó los modelos 37274 y 314440 porque la
+factorización de la circunsfera declaró singular un tetraedro. El rechazo no
+proviene del lector: el mismo binario leyó ambas mallas y produjo con ellas las
+particiones Face. Se trata de tetraedros muy delgados, con volumen no nulo, que
+el umbral relativo de pivote de la factorización descarta. Face sin reparación
 produjo particiones en los 60 modelos estratificados; esto no elimina la
 necesidad de verificar sus métricas. Las reparaciones de Face tuvieron baja
 cobertura: 3/60 y 4/60 salidas reales válidas según criterio. Edge produjo 14/60.

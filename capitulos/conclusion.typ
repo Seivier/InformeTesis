@@ -4,7 +4,7 @@ El trabajo define e implementa una construcción secuencial por cavidades,
 distinta de las regiones terminales y de las cavidades de inserción Delaunay.
 Su definición operacional combina prioridad de semillas y aceptación de
 circuncentros respecto de una esfera fija. La implementación añade desempates,
-doble precisión, recorrido iterativo y reconstrucción final de fronteras.
+doble precisión, recorrido iterativo y una verificación defensiva de fronteras.
 El contrato de pertenencia permite comparar variantes con el mismo verificador
 y evaluador, sin exigir que compartan su estructura interna.
 
@@ -39,8 +39,8 @@ completo queda como extensión.
 *Pregunta 3: viabilidad, kernel, reducción y límites.* Cavidades completa las
 60 mallas sintéticas principales y 58 de 60 modelos reales estratificados.
 En estos últimos alcanza reducción mediana de 76.54 % y medianas de las cotas de
-kernel de 99.52–99.93 %. Los dos rechazos por tetraedros degenerados en la
-aritmética del lector limitan su cobertura. Face sin reparación cubre los 60;
+kernel de 99.52–99.93 %. Los dos rechazos de tetraedros muy delgados en el cálculo
+de la circunsfera limitan su cobertura. Face sin reparación cubre los 60;
 las variantes reparadas y Edge tienen menor cobertura y no permiten extender
 sus comparaciones a todas las entradas previstas.
 
@@ -68,7 +68,8 @@ implementar arbitraje. Sin una variante validada no se informa aceleración.
 = Trabajo futuro y balance de la hipótesis <sec:co-futuro>
 
 La prioridad es ampliar la robustez numérica sin ocultar los errores observados:
-resolver celdas muy delgadas no tetraédricas, estudiar los rechazos del lector y
+resolver celdas muy delgadas no tetraédricas, sustituir la prueba de invertibilidad de la circunsfera por un criterio
+coherente con el del lector y
 validar una reparación que preserve cobertura y conectividad. Después procede
 repetir las comparaciones con mayor cobertura, manteniendo visibles las
 modificaciones del algoritmo y del criterio geométrico de Face.

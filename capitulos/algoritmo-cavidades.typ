@@ -64,6 +64,9 @@ vértice: si $d_i = p_i-p_0$, sus filas son $2d_i^T$ y el término independiente
 es $norm(d_i)^2$. Una factorización LU con pivoteo completo verifica que el
 sistema sea invertible antes de obtener el desplazamiento del centro. Se
 rechazan tetraedros degenerados y esferas con coordenadas o radio no finitos.
+La prueba de invertibilidad de Eigen usa un umbral relativo entre pivotes. Por
+ello puede rechazar tetraedros muy delgados cuyo volumen no es nulo y que el
+lector aceptó; este criterio es más estricto que el del lector.
 
 Para una semilla $s$, la condición operacional de aceptación de un vecino $t$ es
 
@@ -142,15 +145,19 @@ vecino ya tiene propietario, se añade la cara solo cuando ese propietario es
 otra semilla. Cuando el vecino está libre, se compara su circuncentro con la
 esfera de la semilla inicial: si satisface la condición, se continúa
 mediante una pila explícita de marcos; en caso contrario, se registra
-provisionalmente la cara de frontera. La pila conserva el orden de exploración
+la cara de frontera. La pila conserva el orden de exploración
 de la formulación recursiva. La esfera usada no cambia al avanzar por el
 recorrido.
 
-La frontera definitiva se reconstruye después de asignar todos los
-propietarios: una cara queda expuesta si no tiene vecino o si los tetraedros
-incidentes pertenecen a celdas diferentes. Este paso es necesario porque un
-vecino rechazado inicialmente puede incorporarse a la misma cavidad por otra
-ruta; conservar aquella cara provisional introduciría una cara interna.
+La condición de aceptación depende solo del par formado por la semilla y el
+vecino, no de la ruta por la que se alcanza este último. Un vecino rechazado
+desde una cara se rechaza también desde cualquier otra mientras crece la misma
+cavidad. Por tanto, las caras registradas por el recorrido ya constituyen la
+frontera de la celda. La implementación reconstruye de todos modos la frontera
+después de asignar todos los propietarios: una cara queda expuesta si no tiene
+vecino o si los tetraedros incidentes pertenecen a celdas diferentes. Este paso
+es una verificación defensiva que no altera la pertenencia y hace que la
+frontera no dependa de la contabilidad del recorrido.
 
 #figure(
   block(width: 100%, inset: 8pt, stroke: 0.5pt)[
@@ -199,8 +206,8 @@ ruta; conservar aquella cara provisional introduciría una cara interna.
     ```
   ],
   caption: [Formulación recursiva equivalente al recorrido implementado con
-    pila explícita en `src/cavity.cpp`. Las caras son provisionales hasta la
-    reconstrucción final; la pertenencia se evalúa respecto de la semilla.],
+    pila explícita en `src/cavity.cpp`. La reconstrucción final de fronteras es
+    defensiva; la pertenencia se evalúa respecto de la semilla.],
 ) <alg:ac-recorrido>
 
 Los identificadores de propietario tienen dos significados distintos. En
@@ -273,8 +280,8 @@ pruebas adicionales para lectura TetGen y escritura VisF, actualizadas a
 `Mesh::tetras`. Para la campaña se añadieron cobertura, exclusividad,
 conectividad, frontera, conservación de volumen, empates, reescalamiento,
 traslación, un tetraedro casi plano y rechazo de degeneraciones. Las once
-pruebas C++ se ejecutaron antes de la campaña; el evaluador común añade seis
-pruebas Python de geometría analítica y exportación. Estos casos no constituyen
+pruebas C++ se ejecutaron antes de la campaña; el evaluador común añade trece
+pruebas Python de geometría analítica, auditoría y exportación. Estos casos no constituyen
 una validación exhaustiva de todas las geometrías posibles.
 
 #pendiente[Reparación: decidir si conservar tetraedros aislados es admisible para
