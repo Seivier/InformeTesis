@@ -12,38 +12,42 @@
 #show: conf.with(metadata: metadata)
 
 #resumen(metadata: metadata)[
-  Esta tesis estudia la generación indirecta de mallas poliédricas mediante
-  agrupación de tetraedros. Propone una construcción secuencial por cavidades:
-  ordena semillas por radio de circunsfera creciente y agrupa vecinos por cara
-  según la posición de sus circuncentros respecto de la esfera semilla.
-  Conserva la subdivisión tetraédrica y reconstruye las fronteras desde la
-  pertenencia final, con desempate determinista y geometría en doble precisión.
+  Esta tesis estudia la generación indirecta de mallas poliédricas a partir de
+  la agrupación de tetraedros. Para ello, se propone una construcción secuencial
+  basada en cavidades, la cual ordena las semillas por radio de circunsfera
+  creciente y agrupa a sus vecinos por cara según la posición de sus
+  circuncentros respecto de la esfera semilla. El método conserva la
+  subdivisión tetraédrica y reconstruye las fronteras a partir de la pertenencia
+  final, utilizando un desempate determinista y geometría en doble precisión.
 
-  La evaluación usa un contrato común de pertenencia para Cavidades, dos
-  criterios Face con y sin reparación, Edge de referencia y una agregación de
-  pares. Comprende 60 mallas sintéticas distintas, 60 modelos reales
-  estratificados y una referencia suplementaria. Se procesan 919 combinaciones
-  de malla y variante, incluidos los órdenes alternativos de semillas. Los
-  fallos y las métricas indeterminadas se conservan explícitamente; un
-  certificado dual audita las ausencias de kernel y la orientación exacta
-  resuelve tetraedros delgados sin alterar los resultados primarios.
+  En cuanto a la evaluación, se usa un contrato común de pertenencia para
+  comparar Cavidades con dos criterios Face, con y sin reparación, con Edge como
+  referencia y con una agregación de pares. Esta comprende 60 mallas sintéticas
+  distintas, 60 modelos reales estratificados y una referencia suplementaria,
+  con lo que se procesan 919 combinaciones de malla y variante, incluidos los
+  órdenes alternativos de semillas. Los fallos y las métricas indeterminadas se
+  conservan de manera explícita; además, un certificado dual audita las
+  ausencias de kernel, y la orientación exacta resuelve los tetraedros delgados
+  sin alterar los resultados primarios.
 
   Cavidades completa las 60 entradas sintéticas principales y 58 de las 60
-  reales estratificadas. En estas últimas, la reducción mediana es 76.54 % y las
-  medianas de las cotas numéricas de fracción de kernel son 99.52–99.93 %.
-  Frente a Face sin reparación se observan ventajas de kernel junto con menor
-  reducción en varias familias. La hipótesis de una mejora conservadora de
-  cinco puntos porcentuales en tres familias y en datos reales no queda
-  respaldada. Cambiar a radio decreciente aumenta la reducción y reduce el
-  kernel confirmado en las familias aleatorias estudiadas.
+  reales estratificadas. En estas últimas, alcanza una reducción mediana de
+  76.54 %, mientras que las medianas de las cotas numéricas de fracción de
+  kernel se ubican en 99.52–99.93 %. Frente a Face sin reparación, se observan
+  ventajas en kernel acompañadas de una menor reducción en varias familias. Sin
+  embargo, la hipótesis de una mejora conservadora de cinco puntos porcentuales
+  en tres familias y en datos reales no queda respaldada. Por otro lado, cambiar
+  a radio decreciente aumenta la reducción, pero reduce el kernel confirmado en
+  las familias aleatorias estudiadas.
 
-  En 700 mediciones nativas, ambas familias completan cuatro millones de
-  vértices objetivo. A ocho millones, Random agota el presupuesto de memoria y
-  Quality supera el tiempo de generación. Cavidades es más rápido que Face
-  sin reparación en tamaños altos de Quality, mientras Face es más rápido en
-  Random a gran escala. La salida aplanada reduce 30.9–51.3 % la capacidad de
-  las listas por celda en los cuatro casos medidos. La validación de VEM y del
-  diseño paralelo queda como trabajo futuro.
+  Finalmente, en 700 mediciones nativas, ambas familias completan cuatro
+  millones de vértices objetivo. A ocho millones, Random agota el presupuesto
+  de memoria y Quality supera el límite de tiempo de generación. Cavidades resulta más
+  rápido que Face sin reparación en los tamaños altos de Quality, mientras que
+  Face es más rápido en Random a gran escala. Sumado a esto, la salida aplanada
+  reduce en 30.9–51.3 % la capacidad de las listas por celda en los cuatro
+  casos medidos. La validación para VEM y la del diseño paralelo quedan como
+  trabajo futuro.
 ]
 
 // #dedicatoria[
@@ -184,9 +188,9 @@
   crear poliedros, alejada de la forma tradicional de unir triángulos por sus aristas en POLYLLA 2D: usar cavidades.
   En este trabajo, las regiones candidatas se definen a partir de la circunsfera
   asociada a cada tetraedro semilla, es decir, la esfera que pasa por sus cuatro
-  vértices. Esta debe distinguirse tanto de la esfera inscrita, tangente a las
-  cuatro caras, como de la cavidad de Bowyer--Watson, que es un conjunto de
-  tetraedros en conflicto respecto de un punto de inserción @tetgen.
+  vértices. Cabe destacar que esta no corresponde a la esfera inscrita, que es
+  tangente a las cuatro caras, ni a la cavidad de Bowyer--Watson, la cual es un
+  conjunto de tetraedros en conflicto respecto de un punto de inserción @tetgen.
 
 
   == Hipótesis
@@ -202,7 +206,7 @@
     ejecución permitiendo manejar la topología de la malla? ¿Es posible crear una estructura que permita unir todos los algoritmos dentro de la familia Polylla?
   ][
     ¿El algoritmo final es una solución viable para problemas con mallas típicas?
-    ¿Qué porcentaje de poliedros de la malla final poseen un _kernel_? ¿Se obtiene una reducción sustancial de primitivas?  ¿Cuáles son límites que el algoritmo tiene en términos de tamaño de la malla y cantidad de vértices?
+    ¿Qué porcentaje de poliedros de la malla final poseen un _kernel_? ¿Se obtiene una reducción sustancial de primitivas? ¿Cuáles son los límites que el algoritmo tiene en términos de tamaño de la malla y cantidad de vértices?
   ][
     ¿Es posible paralelizar el algoritmo? ¿Existe una forma directa de hacerlo? ¿Cómo luciría una posible versión paralela?
   ]
@@ -233,13 +237,15 @@
   ]
 
   == Estructura de la Tesis
-  El capítulo 2 presenta los fundamentos y el estado del arte. El capítulo 3
-  desarrolla los antecedentes de Polylla, con énfasis en las regiones terminales
-  y el alcance de la evidencia publicada. El capítulo 4 describe el algoritmo de
-  cavidades, su implementación secuencial y una propuesta de paralelización.
-  El capítulo 5 establece el diseño experimental; no contiene resultados de
-  ejecución. El capítulo 6 sintetiza las contribuciones, responde las preguntas
-  hasta donde lo permite el trabajo actual y delimita las tareas pendientes.
+  En el capítulo 2 abordaremos los fundamentos y el estado del arte. Luego, en
+  el capítulo 3, desarrollaremos los antecedentes de Polylla, poniendo énfasis
+  en las regiones terminales y en el alcance de la evidencia publicada. El
+  capítulo 4 describe el algoritmo de cavidades, junto con su implementación
+  secuencial y una propuesta de paralelización. En el capítulo 5 se establece
+  el diseño experimental y se presentan los resultados de la campaña de
+  evaluación. Por último, el capítulo 6 sintetiza las contribuciones, responde
+  las preguntas hasta donde lo permite el trabajo actual y delimita las tareas
+  pendientes.
 
 ]
 
