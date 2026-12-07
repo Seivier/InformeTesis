@@ -69,7 +69,8 @@ iterativamente conjuntos independientes maximales de cavidades
     (elaboración propia). Las cavidades de Bowyer–Watson de dos puntos (naranjo y
     azul) comparten dos triángulos (rojo), por lo que no pueden procesarse
     simultáneamente. La cavidad del tercer punto (verde) no comparte triángulos con
-    las anteriores y puede procesarse en paralelo con cualquiera de ellas.],
+    las anteriores. El protocolo de Nave et al. exige además que las clausuras,
+    incluida la frontera, sean disjuntas @nave2004guaranteed.],
 ) <fig:ea-conflicto>
 
 El paralelo con esta tesis es directo: en el algoritmo de cavidades, cada
@@ -102,9 +103,9 @@ en las fronteras entre zonas hasta que todas las circunsferas de los tetraedros 
 frontera quedan acotadas. Los tetraedros duplicados se asignan a la zona de menor
 índice entre las de sus vértices, de modo que pueden eliminarse sin coordinación, y
 el resultado es exactamente la triangulación que produciría la inserción
-secuencial; con 12 procesadores y 20 millones de puntos alcanza una aceleración de
-10,82, siempre que el número de zonas sea múltiplo del número de procesadores
-@lo2012parallel.
+secuencial. Con 12 zonas, 12 procesadores y 20 millones de puntos obtuvo una
+aceleración de 10,82. Para repartir la carga, recomienda usar un número de zonas
+múltiplo del número de procesadores @lo2012parallel.
 
 *Descomposición del dominio y reutilización de un generador secuencial.* Otra
 familia divide el dominio en muchos más subdominios que procesadores y malla cada
@@ -133,7 +134,8 @@ recomiendan minimizar el número y la duración de las secciones críticas
 @cpuparallel. Chrisochoides y Nave @chrisochoides2003parallel aplican la
 especulación en memoria distribuida: suspenden las cavidades que requieren datos
 remotos y ejecutan otras inserciones locales mientras tanto, ocultando más del
-90~% de la latencia a costa de un sobrecosto de comunicación de entre 2~% y 20~%.
+90~% de la latencia. La comunicación representa entre el 2~% y el 20~% del
+tiempo total de ejecución.
 
 *Particiones dinámicas.* HXT particiona los puntos según su coordenada en una
 curva de Moore y, cuando una inserción cae en conflicto con otra partición, la
@@ -148,10 +150,11 @@ iteraciones es polilogarítmico en la razón entre el diámetro del dominio y la
 más pequeña. Ma et al. @ma2025cpaft convierten esta idea en una garantía de
 reproducibilidad para el frente de avance: asignan a cada cara del frente un índice
 global invariante respecto de la descomposición del dominio y, en cada iteración,
-aceptan un avance solo si su índice es menor o igual que el de todos los avances
-vecinos con los que entra en conflicto. Con ello obtienen mallas independientes del
-número de procesadores, a diferencia de una búsqueda codiciosa cuyos resultados
-dependen del orden @ma2025cpaft.
+seleccionan un avance si su índice es menor o igual que el de sus vecinos
+pendientes con los que entra en conflicto. El conjunto independiente es maximal
+si se agotan los candidatos; el límite de iteraciones de la implementación puede
+detener la selección antes. El orden global permite obtener mallas independientes
+del número de procesadores @ma2025cpaft.
 
 #figure(
   {
@@ -169,10 +172,10 @@ dependen del orden @ma2025cpaft.
       [Lo @lo2012parallel], [Memoria compartida], [Zonas con capas acotadas por circunsferas; dueño de menor índice], [Igual a la inserción secuencial],
       [Linardakis y Chrisochoides @linardakis2006delaunay], [Memoria distribuida, 2D], [Zona de desacoplamiento prerrefinada], [No discutido; garantiza conformidad],
       [Marot et al. @marot2018one], [Memoria compartida], [Particiones por curva de Moore modificadas en cada ronda], [Para un número fijo de hilos, como opción],
-      [Ma et al. @ma2025cpaft], [Memoria distribuida], [Conjunto independiente maximal con índices globales], [Independiente del número de procesadores],
+      [Ma et al. @ma2025cpaft], [Memoria distribuida], [Conjunto independiente por rondas con índices globales], [Independiente del número de procesadores],
       [Chen y Tan @delaunay], [GPU], [Marcado atómico por prioridad], [No discutido],
-      [Coll y Guerrieri @coll2017parallel], [GPU, 2D], [Una operación por triángulo por ronda; desempate por índice], [No discutido],
-      [Zhou et al. @zhou2022saft], [GPU y CPU, 2D], [Descarte de propuestas en conflicto con otras de menor índice], [No: selección aleatoria],
+      [Coll y Guerrieri @coll2017parallel], [GPU, 2D], [Límite por triángulo; selección por distancia o índice], [No discutido],
+      [Zhou et al. @zhou2022saft], [GPU y CPU, 2D], [Descarte de propuestas en conflicto con otras de menor índice], [Selección aleatoria; reproducibilidad no garantizada],
     )
   },
   caption: [Estrategias de resolución de conflictos en la generación paralela de
@@ -229,16 +232,17 @@ rondas con poco trabajo cada una y no aprovecha la capacidad de la GPU @delaunay
 Otros trabajos completan el repertorio de patrones. Coll y Guerrieri
 @coll2017parallel construyen en GPU la triangulación de Delaunay con restricciones
 en dos dimensiones mediante rondas de _kernels_ en las que solo puede insertarse un
-punto por triángulo y voltearse una arista por triángulo, resuelven los empates
-eligiendo el índice menor y asignan los índices de los triángulos nuevos sin
-contadores atómicos, a partir del índice del triángulo y del punto insertado.
+punto por triángulo y voltearse una arista por triángulo. Seleccionan el
+punto candidato más cercano al centroide y usan el menor índice de triángulo
+en casos específicos, como la asignación de un punto sobre una arista. Calculan
+los índices de los triángulos nuevos a partir del triángulo y el punto insertado.
 SAFT paraleliza el frente de avance asignando una cara del frente a cada hilo, que
-propone un elemento nuevo; una propuesta se acepta si no intersecta a ninguna de
-índice menor, y los conflictos se resuelven descartando los elementos ilegales
-@zhou2022saft. Su experiencia es ilustrativa: la selección y la actualización del
+propone un elemento nuevo. Las propuestas se comparan con todas las de menor
+índice, incluidas las descartadas, mediante una prueba aproximada de conflicto
+con cajas delimitadoras y umbrales @zhou2022saft. Su experiencia es ilustrativa: la selección y la actualización del
 frente quedaron en la CPU, y las transferencias y la parte secuencial pasaron a
-dominar el tiempo; además, la selección aleatoria de caras hace que el resultado no
-sea reproducible, crítica que recogen Ma et al. @ma2025cpaft. Gao y Chen
+dominar el tiempo; además, la selección aleatoria de caras no garantiza
+reproducibilidad, como señalan Ma et al. @ma2025cpaft. Gao y Chen
 @gao2025parallel3ddelaunay presentan la primera triangulación de Delaunay
 tridimensional calculada completamente en GPU: cada punto se procesa de forma
 independiente gracias a una generalización del lema de Delaunay local, y triangulan

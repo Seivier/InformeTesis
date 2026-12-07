@@ -30,8 +30,8 @@ el resto de la sección.
       [Indirecta: dualización], [Dual de una tetraedralización, con corrección de concavidades], [Generales; caras posiblemente curvas], [@garimella2013polyhedral @lee2015polyhedral],
       [Indirecta: subdivisión], [Partición de tetraedros con los planos de la entrada], [Convexas], [@diazzi2021convex],
       [Indirecta: recombinación], [Patrones de tetraedros que forman hexaedros u otros elementos], [Hexaedros, prismas, pirámides y tetraedros], [@owen2000h @baudouin2014afrontalapproach],
-      [Indirecta: aglomeración], [Partición del grafo de elementos u optimización de un criterio], [Generales, posiblemente no estrelladas], [@sorgente2024mesh @sorgente2023mesh @antonietti2024polytopal @fu2024particle],
-      [Indirecta: regiones locales], [Unión de elementos según un criterio geométrico local], [Generales, no necesariamente convexas; estrellamiento no evaluado], [@polylla @salinasfernandez2025exploring],
+      [Indirecta: aglomeración], [Partición del grafo de elementos u optimización de un criterio], [Generales; sin garantía de estrellamiento], [@sorgente2024mesh @sorgente2023mesh @antonietti2024polytopal @fu2024particle],
+      [Indirecta: regiones locales], [Unión de elementos según un criterio geométrico local], [Generales, no necesariamente convexas; kernel de Face no medido], [@polylla @salinasfernandez2025exploring],
     )
   },
   caption: [Taxonomía de los métodos de generación de mallas poliédricas revisados.],

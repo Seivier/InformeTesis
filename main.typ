@@ -91,9 +91,10 @@
 
   Actualmente, existe un algoritmo en dos dimensiones capaz de generar una malla
   de polígonos a partir de una malla de triángulos conocido como POLYLLA @polylla.
-  Tomando este como inspiración se desarrolló una versión tridimensional
-  @salinasfernandez2025exploring, donde posteriormente se realizó un estudio en
-  profundidad de la viabilidad y calidad de dichas mallas (@sec:ta-polylla-3d).
+  A partir de este algoritmo se propusieron variantes tridimensionales. La
+  evaluación preliminar de Polylla 3D Face reporta la reducción de celdas y
+  describe los agregados obtenidos @salinasfernandez2025exploring
+  (@sec:ta-polylla-3d).
 
   // Este consiste en ir uniendo los triángulos por su arista más larga, esta
   // transformación lleva a la creación de 'regiones' las cuales se corresponden a la
@@ -166,20 +167,15 @@
   // el uso de memoria, y mantener la correctitud del método VEM 3D a la hora de
   // aplicarlo con mallas de poliedros no convexos.
   //
-  Debido al creciente interés y consolidación de nuevos métodos numéricos, como el
-  método de elementos virtuales @veiga2012basic (_VEM_ por sus siglas en inglés),
-  se necesita disponer de un algoritmo que sea escalable con respecto a la cantidad
-  de células (tetraedros) mientras contenga propiedades deseables para que dicho método
-  funcione correctamente. No obstante, el estudio realizado sobre POLYLLA 3D dio
-  resultados poco satisfactorios en este ámbito, donde se concluyó que uno de los algoritmos,
-  POLYLLA 3D Face, era capaz de obtener buenos resultados, pero que la ausencia de _kernel_ en ciertos
-  poliedros podría afectar su usabilidad para VEM @pol3d.
-  #pendiente[Fuente del diagnóstico de kernel: confirmar en el documento
-    identificado por la clave bibliográfica `pol3d` la afirmación de que la
-    ausencia de kernel podría afectar la usabilidad para VEM. Localizar la
-    página, el dato exacto y la variante evaluada; P005
-    (@salinasfernandez2025exploring) no cuantifica kernels vacíos
-    (ver @sec:ta-motivacion).]
+  El método de elementos virtuales (VEM) permite trabajar con celdas poliédricas
+  @veiga2012basic. En varias formulaciones tridimensionales, las hipótesis de
+  regularidad exigen que la celda sea estrellada respecto de una bola, lo que
+  requiere un _kernel_ con interior no vacío @sorgente2022polyhedral. La
+  evaluación preliminar de Polylla 3D Face cuantificó la reducción de celdas,
+  el tamaño de los agregados y la presencia de caras barrera
+  @salinasfernandez2025exploring. Quedó abierta la pregunta de qué fracción de
+  las celdas de Face tiene _kernel_ no vacío (@sec:ta-motivacion). Esta tesis
+  mide esa fracción y la compara con la del método propuesto.
   Con esto en mente se propone una nueva forma de
   crear poliedros, alejada de la forma tradicional de unir triángulos por sus aristas en POLYLLA 2D: usar cavidades.
   En este trabajo, las regiones candidatas se definen a partir de la circunsfera
@@ -237,8 +233,7 @@
   desarrolla los antecedentes de Polylla, con énfasis en las regiones terminales
   y el alcance de la evidencia publicada. El capítulo 4 describe el algoritmo de
   cavidades, su implementación secuencial y una propuesta de paralelización.
-  El capítulo 5 establece el diseño experimental; no contiene resultados de
-  ejecución. El capítulo 6 sintetiza las contribuciones, responde las preguntas
+  El capítulo 5 presenta el diseño experimental y los resultados de la campaña. El capítulo 6 sintetiza las contribuciones, responde las preguntas
   hasta donde lo permite el trabajo actual y delimita las tareas pendientes.
 
 ]

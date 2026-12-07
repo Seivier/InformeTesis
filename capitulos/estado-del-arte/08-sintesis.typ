@@ -32,8 +32,9 @@ algoritmos de una misma familia.
 La evidencia numérica indica que las hipótesis son más restrictivas de lo necesario,
 pero buena parte de ella es bidimensional o de orden bajo
 @sorgente2022polyhedral @cao2018anisotropicerrorestimates. Polylla 3D obtuvo una
-reducción cercana al 70~% del número de celdas, pero con poliedros muy lejos de ser
-convexos y sin evaluar su calidad ni su comportamiento numérico
+reducción del 67,4~% o el 69,5~% del número de celdas, según el criterio de
+unión. El estudio preliminar también reportó tamaño de los agregados y presencia
+de barreras, y dejó pendientes la medición del _kernel_ y la validación con VEM
 @salinasfernandez2025exploring. Existe un algoritmo de cálculo del _kernel_ adecuado
 para celdas pequeñas @sorgente2022polyhedron.
 
@@ -68,7 +69,7 @@ cercanos según las dimensiones que la revisión mostró relevantes.
       [Aglomeración para VEM @sorgente2024mesh], [Global], [Partición del grafo dual ponderada por calidad], [Ninguna; calidad como peso], [VEM],
       [Aglomeración con redes neuronales @antonietti2024polytopal], [Global], [Bisección aprendida del grafo], [Ninguna], [Galerkin discontinuo],
       [PVEM @fu2024particle], [Local, codiciosa], [Paso de tiempo del agregado], [Ninguna], [Flujos con superficie libre],
-      [Polylla 3D por caras @salinasfernandez2025exploring], [Local], [Cara terminal según un criterio de unión], [Ninguna; repara poliedros no simples], [Estadísticas de unión; VEM pendiente],
+      [Polylla 3D por caras @salinasfernandez2025exploring], [Local], [Cara terminal según un criterio de unión], [Ninguna; repara poliedros no simples], [Estadísticas de unión; _kernel_ y VEM pendientes],
       [Propuesta de esta tesis], [Local, por semillas ordenadas], [Circuncentro del vecino dentro de la circunsfera de la semilla], [Ninguna a priori; _kernel_ medido], [Calidad geométrica],
     )
   },
@@ -86,8 +87,9 @@ los métodos de aglomeración en que no resuelve una partición global, lo que l
 
 La revisión de la @sec:ea-delaunay permite dar al criterio una interpretación
 geométrica, que es una lectura propia y no un resultado tomado de la literatura.
-Para dos tetraedros de Delaunay adyacentes, el segmento que une sus circuncentros es
-la arista de Voronoi dual a la cara que comparten @engwirda2017jigsawgeo1. Por lo
+En el caso no degenerado, el segmento que une los circuncentros de dos
+tetraedros de Delaunay adyacentes es la arista de Voronoi dual a la cara
+interior que comparten @garimella2013polyhedral. Por lo
 tanto, que el circuncentro de un vecino directo quede dentro de la circunsfera de la
 semilla equivale a que esa arista de Voronoi sea más corta que el radio de la
 circunsfera de la semilla. En el límite en que cinco o más vértices son cosféricos,
@@ -135,11 +137,15 @@ La revisión delimita también los riesgos que el trabajo debe abordar.
   Delaunay pueden tener su circuncentro fuera del dominio @garimella2013polyhedral, y
   varios métodos descartan esos elementos @guo2016tetrahedral, lo que afecta a
   cualquier criterio basado en circuncentros cerca de la frontera.
-- *Inestabilidad numérica.* Los circuncentros son puntos construidos: si se redondean a punto flotante, los predicados exactos posteriores dejan de garantizar decisiones correctas respecto de los circuncentros exactos @diazzi2023constrained, y son
-  inestables en los _slivers_, que son frecuentes en mallas de Delaunay
+- *Inestabilidad numérica.* Diazzi et al. @diazzi2023constrained documentan
+  los efectos del redondeo de puntos construidos. Para el criterio de esta tesis,
+  esto implica que un predicado exacto aplicado a un circuncentro redondeado
+  decide sobre esas coordenadas. El cálculo del circuncentro es sensible cerca
+  de la degeneración, por ejemplo en los _slivers_ de mallas de Delaunay
   @cheng2000sliver.
 - *Restricciones del dominio.* La malla de entrada de un generador con restricciones
-  solo es localmente de Delaunay @si2009constrained, y una región no debería
+  satisface la condición local de Delaunay en las caras interiores sin
+  restricciones @si2009constrained, y una región no debería
   atravesar las caras del PLC si se desea preservar las fronteras internas.
 - *Dependencia del orden.* La competencia de varias semillas por los mismos
   tetraedros hace que el resultado dependa del orden de procesamiento, del mismo

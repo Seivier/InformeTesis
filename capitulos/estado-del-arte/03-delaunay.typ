@@ -49,14 +49,14 @@ subdivisiones es convencional, no geométrica.
 
 == Dualidad con el diagrama de Voronoi y posición de los circuncentros
 
-La tetraedralización de Delaunay es dual del diagrama de Voronoi de los mismos
-puntos. Unir los centros de las circunsferas de los símplices de Delaunay produce
-el diagrama de Voronoi @elshakhs2024acomprehensivesurvey: el circuncentro de cada
-tetraedro es un vértice de Voronoi, la celda de Voronoi de un vértice se obtiene
-conectando los circuncentros de los tetraedros que lo contienen
-@garimella2013polyhedral, y la arista de Voronoi asociada a una cara es el
-segmento que une los circuncentros de los dos tetraedros que la comparten
-@engwirda2017jigsawgeo1 (@fig:ea-delaunay, panel a). Esta dualidad permite leer las
+En una tetraedralización de Delaunay no degenerada, el circuncentro de cada
+tetraedro es un vértice de Voronoi @elshakhs2024acomprehensivesurvey. Para un
+sitio interior, su celda de Voronoi se construye conectando los circuncentros
+de los tetraedros incidentes. Para una cara interior, la arista dual es el
+segmento entre los circuncentros de sus dos tetraedros
+@garimella2013polyhedral (@fig:ea-delaunay, panel a). Las celdas asociadas a
+sitios en la envolvente convexa son no acotadas.
+Esta dualidad permite leer las
 configuraciones casi degeneradas en términos de Voronoi: según Abdelkader et al.
 @vorocrust, aparecen aristas de Voronoi cortas cuando la distancia de un vértice de
 Voronoi a sus $d + 1$ semillas más cercanas es apenas menor que la distancia a la
@@ -162,17 +162,17 @@ cavidad de Bowyer–Watson.
 
 == Tetraedralizaciones con restricciones
 
-Los generadores prácticos no triangulan nubes de puntos, sino dominios descritos por
-un _complejo lineal por partes_ (PLC): un conjunto de vértices, aristas, polígonos y
-poliedros que describe el dominio y sus fronteras internas @tetgen
+Para mallar dominios con fronteras prescritas, TetGen admite un _complejo lineal
+por partes_ (PLC), formado por vértices, aristas, polígonos y poliedros que
+describen el dominio y sus fronteras internas @tetgen
 (@fig:ea-plc). Como la tetraedralización de Delaunay de los vértices no respeta, en
 general, las aristas y caras del PLC, se recurre a la _tetraedralización de
 Delaunay con restricciones_ (CDT), en la que se exige que exista una circunsfera de
 cada símplice tal que ningún vértice dentro de ella sea visible desde el interior
 relativo del símplice, considerando que las caras del PLC bloquean la visibilidad
-@shewchuk2008generaldimensionalconstrained @delaunay. Una CDT contiene tetraedros
-que no son globalmente de Delaunay, aunque sí localmente, y conserva propiedades
-cercanas a las de una tetraedralización de Delaunay @si2009constrained.
+@shewchuk2008generaldimensionalconstrained @delaunay. Una CDT satisface la condición
+local de Delaunay en las caras interiores que no pertenecen a un polígono del
+PLC @si2009constrained @tetgen.
 
 #figure(
   image("../../imagenes/Piecewise Linear.gif", width: 55%),
@@ -246,10 +246,10 @@ coordenadas se redondean y los predicados dejan de garantizar la respuesta
 correcta. Los circuncentros son, precisamente, puntos construidos: se obtienen
 dividiendo por un determinante proporcional al volumen del tetraedro, de modo que
 en los _slivers_, cuyo volumen es casi nulo, su posición es numéricamente inestable.
-Boissonnat et al. @boissonnat2015anisotropicdelaunaymeshes muestran, en otro
-contexto, que las inconsistencias de sus mallas anisotrópicas provienen solo de
-configuraciones casi cosféricas y que insertar puntos en los centros de las esferas
-circunscritas puede llevar a una sucesión interminable de ellas. Un criterio de
+Boissonnat et al. @boissonnat2015anisotropicdelaunaymeshes identifican configuraciones
+casi cosféricas como origen de inconsistencias entre estrellas de su
+triangulación superficial anisotrópica. En ese contexto, insertar puntos en los
+centros de las esferas de la métrica local puede repetir esas configuraciones. Un criterio de
 pertenencia basado en circuncentros es, por lo tanto, sensible justamente en las
 configuraciones casi cosféricas y casi degeneradas, y una tolerancia fija no
 resuelve el problema de fondo.

@@ -154,21 +154,14 @@ representación compacta ya esté ejecutándose en GPU.
 
 == Alcance de Face y Edge <sec:ta-face-edge>
 
-La distinción entre una extensión basada en aristas y otra basada en caras
-requiere cautela documental. P001 anuncia como trabajo en desarrollo una
-extensión tridimensional mediante regiones de arista terminal @polylla. Sin
-embargo, el texto local de P003, correspondiente a la versión v2, presenta un
-algoritmo de regiones de cara terminal @salinasfernandez20233d. Por ello, se
-desarrolla a continuación la variante Face con el respaldo publicado de P005,
-sin extrapolar a Edge las definiciones bidimensionales ni los pasos de Face.
-// P001:1010-1014; P003:1-15,81-126.
-
-#pendiente[Polylla 3D Edge: obtener el texto primario de la variante basada en
-  regiones de arista terminal, comprobando si corresponde a la versión anterior
-  de P003 o al trabajo de Magdalena Álvarez citado en la propuesta. Incorporar
-  una copia local y verificar la definición de camino entre tetraedros, las
-  reglas de pertenencia a una región, las fases de construcción y reparación y
-  sus resultados. El P003 local v2 no permite reconstruir esos pasos con rigor.]
+La propuesta inicial de Polylla 3D presenta dos variantes
+@salinasfernandez20233d. Edge extiende la noción de región de arista terminal
+anunciada en Polylla 2D @polylla: ordena las aristas, reúne los tetraedros
+incidentes a cada arista semilla y amplía la región a través de las aristas
+mayores. La descripción de la reparación de Edge queda incompleta en el
+preprint de 2023. La revisión de 2025 se centra en regiones de cara terminal
+@salinasfernandez2025exploringpreprint. A continuación se desarrolla Face con
+base en las notas de investigación de P005 @salinasfernandez2025exploring.
 
 == Cara terminal y camino de propagación <sec:ta-lfpp>
 
@@ -322,28 +315,15 @@ adecuación numérica.
 = Limitaciones y motivación del algoritmo de cavidades <sec:ta-motivacion>
 
 La distinción de la @sec:ea-calidad entre convexidad y estrellamiento es
-fundamental para interpretar estos resultados. P003 v2 destaca la relevancia de
-que el kernel no sea vacío en las celdas destinadas al VEM
-@salinasfernandez20233d.
-#pendiente[Bibliografía de P003: la entrada `salinasfernandez20233d` describe
-  la v1 (2023, dos autores), pero el contenido citado corresponde a la v2
-  (arXiv:2310.03665v2, 2025, tres autores). Actualizar `literatura/papers.json`
-  para identificar la versión consultada y regenerar `references.bib`.]
-Sin embargo, los resultados de P005 aquí revisados
-cuantifican reducción, tamaño de los agregados y barreras; no presentan una
-medición del porcentaje de poliedros con kernel vacío. Por tanto, que las
-celdas sean no convexas no permite concluir que carezcan de kernel, y la
-frecuencia de caras barrera tampoco sustituye esa medición.
-// P003:63-74; P005:251-319. Distinción conceptual: sec:ea-calidad.
-
-#pendiente[Diagnóstico de kernel en Polylla 3D: localizar el estudio primario al
-  que alude la introducción cuando menciona ausencia de kernel. Verificar en
-  él la variante evaluada, las entradas, el procedimiento de cálculo y los
-  resultados exactos. Si no hay resultados publicados verificables, mantenerlo
-  como pregunta abierta y diseñar, para ejecución posterior por el autor, una
-  evaluación de Face y Edge que mida fracción de kernels no vacíos y razón
-  entre volumen del kernel y volumen de la celda, distinguiendo las mallas
-  antes y después de reparar barreras.]
+fundamental para interpretar estos resultados. La revisión de Polylla 3D de
+2025 destaca la importancia de los kernels no vacíos para VEM
+@salinasfernandez2025exploringpreprint. Los resultados de P005 cuantifican la
+reducción, el tamaño de los agregados y las barreras
+@salinasfernandez2025exploring. La frecuencia de kernels vacíos requiere una
+medición propia: una celda no convexa todavía puede ser estrellada, y el
+conteo de caras barrera mide una propiedad distinta. La campaña de esta tesis
+compara la fracción de celdas con kernel y el volumen relativo del kernel según
+el protocolo de la @sec:ex-metricas.
 
 El límite que se desprende de estos antecedentes es preciso: la unión por una
 cara seleccionada y la reparación de barreras no constituyen una validación de

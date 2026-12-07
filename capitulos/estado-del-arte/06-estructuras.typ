@@ -26,12 +26,13 @@ ordenándolos según sus identificadores @garimella2002mesh.
 
 La representación reducida más simple, R1, almacena solo regiones y vértices con
 enlaces en ambos sentidos, y es un refinamiento de la clásica estructura
-elemento-nodo. R2 añade a cada región información sobre sus regiones adyacentes.
+elemento-nodo. R2 añade adyacencias entre regiones y entre vértices.
 R3 representa explícitamente vértices, caras y regiones, pero no aristas, y R4
 agrega a R3 información de vecindad entre vértices @garimella2002mesh. Para
 comparar estas alternativas, el autor cuenta el número de operaciones de cada
 consulta de adyacencia y de cada operación de creación, y pondera esos costos con
-frecuencias de uso medidas en un generador de mallas real. Concluye que R2, R4 y F4
+frecuencias medidas en un generador para consultas de adyacencia y con
+frecuencias estimadas para operaciones de creación. Concluye que R2, R4 y F4
 (una representación completa con dos de las tres adyacencias ascendentes) ofrecen
 un buen compromiso entre almacenamiento y costo: recomienda F4 si se necesitan
 caras y aristas explícitas, R4 si solo se necesitan caras explícitas y R2 en otro
@@ -118,8 +119,8 @@ representación para soportar jerarquías de refinamiento y recorridos eficiente
 Los trabajos revisados coinciden en tres principios. Primero, la relación
 topológica primaria para recorrer una malla de tetraedros es la adyacencia por
 cara, que TetGen y HXT almacenan explícitamente @tetgen @marot2018one. Segundo, las
-representaciones basadas en índices dentro de arreglos contiguos son las que
-permiten implementaciones paralelas, tanto en CPU como en GPU @marot2018one
+representaciones basadas en índices dentro de arreglos contiguos facilitan
+implementaciones paralelas, tanto en CPU como en GPU @marot2018one
 @gpolylla. Tercero, las entidades que no participan en las consultas frecuentes
 pueden omitirse y reconstruirse bajo demanda, a cambio de resolver la identidad de
 las entidades temporales @garimella2002mesh. Ninguna de estas estructuras fue

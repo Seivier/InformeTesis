@@ -59,7 +59,7 @@ La @tab:ea-generadores resume los generadores más relevantes para esta tesis.
       inset: 4.5pt,
       stroke: 0.5pt,
       table.header([*Generador*], [*Entrada*], [*Enfoque*], [*Observaciones*]),
-      [TetGen @tetgen @si2009constrained], [PLC o nube de puntos], [Delaunay incremental, CDT y refinamiento de Delaunay], [Solo fronteras lineales por partes; puede fallar ante entradas defectuosas],
+      [TetGen @tetgen @si2009constrained], [PLC o nube de puntos], [Delaunay incremental, CDT y refinamiento de Delaunay], [Fronteras lineales por partes; se observaron fallos incluso con PLC válidos @diazzi2023constrained],
       [CGAL @cgal:mesh], [Frontera del dominio], [Refinamiento de Delaunay restringido a la superficie], [La salida no necesariamente respeta el complejo de entrada @delaunay],
       [NETGEN @schoberl1997netgen], [Geometría sólida constructiva], [Frente de avance con reglas], [Reglas heurísticas en 3D],
       [Gmsh @geuzaine2009gmsh], [Modelo CAD], [Delaunay propio o núcleos de NETGEN y TetGen, y optimización], [Integra preproceso y postproceso],
@@ -75,8 +75,9 @@ La @tab:ea-generadores resume los generadores más relevantes para esta tesis.
 mallas de entrada de esta tesis @tetgen. Implementa dos algoritmos incrementales de
 Delaunay, la inserción de Bowyer–Watson y el método de _flips_ aleatorizado;
 construye la CDT recuperando primero las aristas y luego las caras del PLC; y aplica
-refinamiento de Delaunay con restricciones y mejora local para alcanzar los
-criterios de calidad pedidos por el usuario @tetgen @si2009constrained. Su autor
+refinamiento de Delaunay con restricciones y mejora local de acuerdo con los
+criterios solicitados @tetgen @si2009constrained. Pueden quedar tetraedros de
+baja calidad cerca de rasgos agudos @tetgen. Su autor
 reconoce como limitaciones que solo maneja fronteras lineales por partes y que la
 calidad de sus mallas puede ser inferior a la de otros programas @tetgen. Su
 estructura de datos y sus predicados se discuten en la @sec:ea-estructuras y en la
@@ -88,8 +89,10 @@ salida no necesariamente respeta el complejo de entrada @delaunay @cgal:mesh. Gm
 organiza en cuatro módulos (geometría, malla, _solver_ y postproceso), usa
 predicados geométricos robustos en las partes críticas de sus algoritmos e integra,
 además de su propio algoritmo de Delaunay basado en Bowyer–Watson, los núcleos
-tetraédricos de NETGEN y TetGen @geuzaine2009gmsh. Sus autores usan una medida de calidad que, para tetraedros, combina el volumen, el área de las caras y la longitud de la arista más larga, toma valores en $[0, 1]$ y se anula en un _sliver_, y reconocen que los procedimientos de optimización de mallas
-tienen mucho de «magia negra» @geuzaine2009gmsh.
+tetraédricos de NETGEN y TetGen @geuzaine2009gmsh. Su medida de calidad combina el
+volumen, el área de las caras y la longitud de la arista más larga. Toma valores
+en $[0, 1]$, vale cero si el volumen es nulo y puede ser positiva y pequeña
+en un _sliver_ @geuzaine2009gmsh.
 
 *TetWild y fTetWild.* Estas herramientas priorizan la robustez frente a entradas
 defectuosas. TetWild convierte una sopa de triángulos, posiblemente con
@@ -100,12 +103,13 @@ de entrada; los autores reconocen que el método es más lento que la mayoría d
 competidores @tetwild. fTetWild sustituye esta etapa por una inserción incremental
 que garantiza una malla válida con coordenadas de punto flotante, a cambio de no
 garantizar que todas las caras de entrada queden insertadas, aunque en sus pruebas
-siempre lo estuvieron @hu2020fast. Sobre los 10.000 modelos de Thingi10k reportan
-tasas de éxito de 99,97~% para fTetWild, 99,89~% para TetWild, 79,00~% para CGAL y
+siempre lo estuvieron @hu2020fast. Sobre los 10.000 modelos de Thingi10k, con un
+límite de 3 horas y 32 GB por modelo, reportan tasas de éxito de 99,97~% para fTetWild, 99,89~% para TetWild, 79,00~% para CGAL y
 49,50~% para TetGen; la mayoría de los fallos de CGAL y TetGen se clasifican como
 limitaciones del algoritmo en la tabla de los autores, y los tiempos promedio, de
 49,8~s para fTetWild y 360,0~s para TetWild, se calculan sobre los modelos que cada
-método completa y no son directamente comparables @hu2020fast. En un contexto
+método completa y no son directamente comparables. Con límites de 27 horas para TetWild y
+11 horas para fTetWild, ambos completan los 10.000 modelos @hu2020fast. En un contexto
 cercano, la CDT robusta de Diazzi et al. procesa los 4.408 modelos válidos de
 Thingi10k en los que TetGen falla en 378 @diazzi2023constrained.
 

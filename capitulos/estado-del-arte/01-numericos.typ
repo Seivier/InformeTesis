@@ -45,10 +45,10 @@ construir contraejemplos @veiga2014hitchhiker.
 El método se ha extendido en múltiples direcciones relevantes para mallas
 tridimensionales. Gain et al. @gain2014virtual lo formulan para elasticidad lineal
 sobre poliedros arbitrarios y señalan que su construcción no requiere convexidad.
-Beirão da Veiga et al. @veiga2017high presentan la primera validación numérica
-sistemática del VEM tridimensional de orden alto, con grados de uno a cinco, y
-observan que hasta entonces los experimentos tridimensionales se limitaban al orden
-más bajo. Otros trabajos lo extienden a problemas no lineales e inelásticos,
+Beirão da Veiga et al. @veiga2017high presentan una validación numérica
+del VEM tridimensional de orden alto, con grados de uno a cinco. Los autores
+señalan que los experimentos tridimensionales previos que revisaron se limitaban
+al orden más bajo. Otros trabajos lo extienden a problemas no lineales e inelásticos,
 evaluando la ley constitutiva una vez por elemento @veiga2015virtual; a problemas
 de cuarto orden con un espacio de clase $C^1$ @veiga2019ac1virtual; a ecuaciones
 acopladas entre el volumen y su superficie en dominios curvos
@@ -86,8 +86,8 @@ dividiéndolos en símplices; observan que la forma de los elementos influye en 
 tiempo de cálculo justamente por esa subdivisión, y que no pudieron ejecutar el
 _solver_ sobre las mallas poliédricas por restricciones de memoria. En la misma
 línea, Pan y Persson @pan2021agglomeration integran sobre elementos aglomerados
-sumando las contribuciones de los subelementos originales, sin costo adicional de
-cuadratura.
+sumando las contribuciones de los subelementos originales, lo que permite
+reutilizar su cuadratura.
 
 == Hipótesis geométricas sobre las celdas
 
@@ -205,8 +205,8 @@ por unión de tetraedros. Primero, estas celdas traen una subdivisión simplicia
 que encaja con las formulaciones que exigen una submalla simplicial de buena forma
 o que admiten uniones de subelementos, siempre que los tetraedros sean de buena
 forma y de tamaño comparable a la celda @boffi2016unifiedformulationand
-@cangiani2017aposteriorierror; esa misma subdivisión permite integrar sin costo
-adicional @pan2021agglomeration. Segundo, la frontera entre dos celdas es una unión
+@cangiani2017aposteriorierror; esa misma subdivisión permite integrar reutilizando
+la cuadratura de los subelementos @pan2021agglomeration. Segundo, la frontera entre dos celdas es una unión
 de triángulos que no necesariamente forman una cara plana, y tratar cada triángulo
 como una cara multiplica el número de caras pequeñas; algunos análisis admiten caras coplanares consecutivas @cangiani2017aposteriorierror o un número no acotado de caras pequeñas, representando las interfaces mediante triángulos coplanares @antonietti2014multigridalgorithmsfor, lo que sugiere tratar cada triángulo, o cada grupo de triángulos coplanares, como una cara plana; la evidencia tridimensional al respecto es escasa. Tercero, la medida basada
 en la envolvente convexa tiene un respaldo teórico en los análisis de Cao y Chen,
