@@ -240,12 +240,13 @@
   En el capítulo 2 abordaremos los fundamentos y el estado del arte. Luego, en
   el capítulo 3, desarrollaremos los antecedentes de Polylla, poniendo énfasis
   en las regiones terminales y en el alcance de la evidencia publicada. El
-  capítulo 4 describe el algoritmo de cavidades, junto con su implementación
-  secuencial y una propuesta de paralelización. En el capítulo 5 se establece
+  capítulo 4 describe el algoritmo de cavidades, junto con su implementación,
+  sus métricas y su visualización. En el capítulo 5 se establece
   el diseño experimental y se presentan los resultados de la campaña de
   evaluación. Por último, el capítulo 6 sintetiza las contribuciones, responde
   las preguntas hasta donde lo permite el trabajo actual y delimita las tareas
-  pendientes.
+  pendientes, entre ellas la generalización de la familia Polylla y una
+  propuesta de versión paralela.
 
 ]
 

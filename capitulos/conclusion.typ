@@ -68,10 +68,10 @@ conserva una ventaja temporal.
 
 *Pregunta 4: paralelización.* Se identifica trabajo local en circunsferas y en
 los conteos para la salida aplanada, junto con competencia por la propiedad
-durante el crecimiento. El diseño por rondas de la @sec:ac-paralelo requiere
-definir si busca una equivalencia exacta o una partición alternativa válida,
-además de demostrar progreso e implementar un arbitraje. Mientras no exista una
-variante validada, no se informa aceleración.
+durante el crecimiento. El diseño por rondas esbozado en @sec:co-paralelo
+requiere definir si busca una equivalencia exacta o una partición alternativa
+válida, además de demostrar progreso e implementar un arbitraje. Mientras no
+exista una variante validada, no se informa aceleración.
 
 = Trabajo futuro y balance de la hipótesis <sec:co-futuro>
 
@@ -88,3 +88,61 @@ con solución de referencia, mientras que el diseño paralelo requiere un
 contrato de corrección y mediciones bajo condiciones comunes. Finalmente, la
 evidencia respalda el compromiso geométrico observado para la estrategia
 secuencial en las entradas estudiadas.
+
+== Generalización de la familia Polylla <sec:co-generalizacion>
+
+La familia Polylla tridimensional puede caracterizarse mediante dos ejes: la
+forma en que se unen las primitivas y el criterio que decide cuáles unir. En
+cavidades, por ejemplo, la malla se recorre por vecinos de cara, como en Face,
+pero la decisión se toma comparando circuncentros con la circunsfera de una
+semilla. Sin embargo, la biblioteca actual no permite combinar libremente
+ambos ejes: `CavityAlgorithm` es la única realización de `Algorithm`, el orden
+y el predicado están escritos en `cavity.cpp`, y Face y Edge se integran
+mediante adaptadores experimentales. Una extensión natural consiste en
+convertir ambos ejes en estrategias intercambiables y definir el contrato
+común, con sus precondiciones y salidas, que deben cumplir Face, Edge y
+Cavity. El borrador de rediseño de `docs/superpowers/specs/`, que trata la
+representación, la construcción de poliedros y la medición como capacidades
+permanentes, es por ahora solo una especificación.
+
+== Versión paralela <sec:co-paralelo>
+
+Esta sección esboza un diseño para el objetivo específico 5 y la cuarta
+pregunta de investigación; no se trata de una implementación disponible. El
+esquema se apoya en la separación entre cálculos locales, crecimiento con
+conflictos y construcción de salida revisada en @sec:ea-paralelo, sin
+trasladar a este algoritmo las garantías de las cavidades de inserción de
+Delaunay, ya que aquí la operación asigna tetraedros existentes.
+
+El cálculo de circunsferas es local: cada tarea lee los cuatro vértices de un
+tetraedro y escribe su centro y radio en una posición propia. La ordenación
+produce luego prioridades globales con el mismo desempate por índice que ya
+usa la referencia secuencial. El crecimiento, en cambio, podría reemplazar la
+pila explícita por una lista de trabajo de pares `(semilla, tetraedro)`, en la
+que cada ronda examina las caras vecinas y genera propuestas de incorporación
+con el predicado ya definido. Como varias propuestas pueden coincidir en un
+mismo tetraedro, la escritura ordinaria de `owners` no resuelve la
+competencia; habría que separar la producción de candidaturas de su
+aceptación y arbitrar las coincidentes mediante prioridades.
+
+La prioridad por sí sola, sin embargo, no demuestra equivalencia con el
+recorrido secuencial, ya que un tetraedro reclamado puede ser el acceso que
+otra región necesita para alcanzar vecinos posteriores. Un diseño que permita
+reemplazar propietarios tendría que retirar las expansiones dependientes, y
+uno que solo acepte propietarios definitivos tendría que demostrar que su
+selección no contradice las prioridades pendientes. Un primer paso sería
+procesar por lotes regiones que no compartan candidatos, posponiendo las que
+entren en conflicto; la equivalencia, la terminación y el costo de descubrir
+esos lotes quedan por establecer.
+
+Para la salida, se pueden contar por región los tetraedros y caras aceptados,
+calcular desplazamientos con sumas prefijas y llenar arreglos aplanados, y
+deduplicar los vértices ordenando pares `(región, vértice)` en lugar de
+mantener un `std::set` por región. Los índices y las incidencias fijas de la
+representación actual son una base para separar la topología inmutable de las
+asignaciones, pero los vectores por poliedro, el conjunto ordenado y las
+escrituras secuenciales en `owners` requieren adaptación. La validación
+debería comenzar por la exclusividad y la reproducibilidad en memoria
+compartida, al variar el número de hilos, antes de abordar transferencias y
+granularidad en GPU, y distinguir el tiempo del núcleo del tiempo de extremo a
+extremo.

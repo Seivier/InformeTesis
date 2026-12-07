@@ -1,51 +1,22 @@
 #import "pendiente.typ": pendiente
+#import "uml-gpolylla.typ": uml-arquitectura, uml-metricas, uml-modelo-datos
 
 // Fuentes de implementación: rutas relativas a 3D-GPolylla/.
 // La tabla de trazabilidad al final de este archivo conserva los localizadores
 // sin introducir referencias bibliográficas ajenas al catálogo.
 
-= Generalización y alcance <sec:ac-generalizacion>
+En este capítulo describiremos el algoritmo de cavidades implementado en
+`3D-GPolylla`, desde su definición hasta su implementación, junto con las
+métricas y la herramienta de visualización desarrolladas para inspeccionar sus
+resultados. El algoritmo recorre la malla por vecinos de cara, al igual que
+Polylla Face, pero reemplaza el criterio de unión: un tetraedro se incorpora a
+una región cuando su circuncentro cae dentro de la circunsfera de la semilla.
+Los antecedentes de la familia Polylla tridimensional se revisan en
+@sec:ea-poliedros, y la evaluación de la hipótesis de calidad y eficiencia se
+presenta en el capítulo experimental.
 
-En este capítulo describiremos el algoritmo secuencial implementado en
-`3D-GPolylla`, junto con las herramientas desarrolladas para inspeccionar sus
-resultados y una propuesta de versión paralela. Cabe destacar que la hipótesis
-de calidad y eficiencia todavía queda por evaluar.
+= Idea y definiciones <sec:ac-definiciones>
 
-Para organizar el capítulo, caracterizaremos la familia Polylla tridimensional
-mediante dos ejes: la forma en que se unen las primitivas y el criterio que
-decide cuáles unir. Los antecedentes de esta familia se revisan en
-@sec:ea-poliedros. En el caso de la variante de cavidades, la malla se recorre
-usando vecinos por cara, pero la decisión de incorporar un tetraedro se toma
-comparando su circuncentro con la circunsfera de una semilla. Es decir, la
-conectividad que se usa para recorrer y la condición geométrica de aceptación
-son componentes distintos.
-
-Sin embargo, esta separación conceptual no significa que exista una biblioteca
-capaz de combinar libremente cualquier forma de unión con cualquier criterio. En
-el código, la interfaz `Algorithm` recibe una `Mesh` y devuelve una `PolyMesh`,
-y `CavityAlgorithm` es la clase que concreta ese contrato. Tanto el orden por
-radio como la condición de inclusión están escritos directamente en
-`cavity.cpp`, en lugar de recibirse como estrategias intercambiables, y la
-adaptación de Polylla Face y Edge sigue en la lista de trabajo del `README.md`.
-Por lo tanto, la generalización corresponde a una dirección de organización del
-software, que cuenta con una interfaz común inicial, y no a una implementación
-que cubra toda la familia.
-
-Por otro lado, el borrador de rediseño en `docs/superpowers/specs/` propone
-tratar la representación de mallas, la construcción de poliedros y la medición
-de resultados como capacidades permanentes; ese documento es por ahora una
-especificación, sin implementación. Cabe mencionar también que la propuesta
-original priorizaba las regiones de cara terminal y dejaba las cavidades para
-después, mientras que este capítulo sigue el alcance vigente definido en la
-introducción.
-
-#pendiente[Justificación de diseño: precisar con el autor qué parte de la
-  separación «forma de unión × criterio» corresponde a una contribución de la
-  tesis. Completar el contrato común con las precondiciones y salidas que se
-  exigen a Face, Edge y Cavity antes de afirmar que el ecosistema quedó
-  unificado.]
-
-= Definiciones operacionales <sec:ac-definiciones>
 
 Sea $M = (V, F, T)$ la malla de entrada tal como la representa el programa,
 donde $V$ contiene las coordenadas de los vértices, $F$ las caras triangulares
@@ -122,12 +93,15 @@ caras poligonales mayores.
   cavidad de Bowyer–Watson de @fig:ea-delaunay. No presentar esta figura como
   un resultado experimental.]
 
-= Selección de semillas y construcción <sec:ac-algoritmo>
+= El algoritmo <sec:ac-algoritmo>
 
-== Preparación y prioridad
+El punto de entrada del algoritmo es `CavityAlgorithm::operator()`, que ejecuta
+tres fases activas: el cálculo de circunsferas y el orden de las semillas, el
+crecimiento de las regiones por caras y la reconstrucción de sus fronteras.
 
-El punto de entrada del algoritmo es `CavityAlgorithm::operator()`. La primera
-fase, `labelCavities`, calcula una circunsfera por tetraedro, agrega su índice
+== Circunsferas y orden de semillas
+
+La primera fase, `labelCavities`, calcula una circunsfera por tetraedro, agrega su índice
 a la lista de candidatos y ordena esa lista por radio creciente; además,
 inicializa `owners` con `-1`. No hay ningún filtro previo por calidad, volumen
 o posición espacial, por lo que todos los tetraedros participan como
@@ -150,7 +124,7 @@ confirmada de kernel que el radio decreciente. Este resultado, acotado a esas
 familias, respalda una elección operativa, pero no demuestra que el radio
 creciente sea superior para cualquier malla.
 
-== Recorrido y propiedad exclusiva
+== Crecimiento por caras
 
 La segunda fase, `buildCavities`, comienza copiando al resultado los arreglos
 de vértices, caras y tetraedros. Luego, para cada semilla efectiva crea tres
@@ -169,16 +143,6 @@ mediante una pila explícita de marcos, y en caso contrario se registra la cara
 como frontera. Esta pila conserva el orden de exploración de la formulación
 recursiva, y la esfera usada no cambia a medida que avanza el recorrido.
 
-Cabe destacar que la condición de aceptación depende solo del par formado por
-la semilla y el vecino, y no de la ruta por la que se llega a este último. Por
-lo tanto, un vecino rechazado desde una cara también se rechaza desde cualquier
-otra mientras crece la misma cavidad, de modo que las caras registradas por el
-recorrido ya constituyen la frontera de la celda. Aun así, la implementación
-reconstruye la frontera después de asignar todos los propietarios,
-considerando expuesta una cara si no tiene vecino o si sus tetraedros
-incidentes pertenecen a celdas diferentes. Este paso es una verificación
-defensiva, la cual no altera la pertenencia y hace que la frontera no dependa
-de la contabilidad del recorrido.
 
 #figure(
   block(width: 100%, inset: 8pt, stroke: 0.5pt)[
@@ -240,7 +204,20 @@ no deben intercambiarse al consultar una región o al exportar resultados. Los
 accesores de `CavityAlgorithm`, por su parte, permiten consultar las esferas,
 los candidatos y los propietarios después de la ejecución.
 
-== Propiedades deducibles y límites
+== Reconstrucción de la frontera
+
+Cabe destacar que la condición de aceptación depende solo del par formado por
+la semilla y el vecino, y no de la ruta por la que se llega a este último. Por
+lo tanto, un vecino rechazado desde una cara también se rechaza desde cualquier
+otra mientras crece la misma cavidad, de modo que las caras registradas por el
+recorrido ya constituyen la frontera de la celda. Aun así, la implementación
+reconstruye la frontera después de asignar todos los propietarios,
+considerando expuesta una cara si no tiene vecino o si sus tetraedros
+incidentes pertenecen a celdas diferentes. Este paso es una verificación
+defensiva, la cual no altera la pertenencia y hace que la frontera no dependa
+de la contabilidad del recorrido.
+
+== Propiedades y costo
 
 Suponiendo una conectividad válida y un cálculo geométrico bien definido,
 podemos deducir algunas propiedades directamente del control de flujo. En
@@ -282,10 +259,10 @@ que la pertenencia del caso pequeño se mantiene igual bajo escalas $10^(-3)$ y
 $10^3$ y bajo traslación. No obstante, estos ensayos no eliminan la necesidad
 de registrar los rechazos numéricos en las campañas grandes.
 
-= Reparación y cobertura de pruebas <sec:ac-reparacion>
+== Alcance: sin fase de reparación <sec:ac-reparacion>
 
 Si bien existe una función `fixCavities`, su llamada está comentada en el
-operador principal. En consecuencia, la salida descrita en @sec:ac-algoritmo no
+operador principal. En consecuencia, la salida descrita en las secciones anteriores no
 incluye una fase activa de reparación ni de refinamiento: una celda formada por
 un solo tetraedro permanece como tal, y durante las fases activas tampoco se
 añaden vértices ni se subdividen tetraedros.
@@ -301,18 +278,6 @@ por completar la validación, la identificación de frontera y los controles de
 calidad. Debido a esto, no corresponde describirla como una reparación
 terminada, ni suponer que basta con habilitar su llamada.
 
-En cuanto a las pruebas, `test/cavity_test.cpp` contiene una prueba de
-ejecución que comprueba que los contenedores del resultado no estén vacíos y
-que se conserve la cantidad de vértices, además de una comparación con una
-malla poliédrica de referencia. A esto se suman pruebas para la lectura TetGen
-y la escritura VisF, actualizadas a `Mesh::tetras`. Para la campaña se
-añadieron casos de cobertura, exclusividad, conectividad, frontera,
-conservación de volumen, empates, reescalamiento, traslación, un tetraedro casi
-plano y rechazo de degeneraciones. Las once pruebas C++ se ejecutaron antes de
-la campaña, y el evaluador común añade trece pruebas Python de geometría
-analítica, auditoría y exportación. Aun así, estos casos no constituyen una
-validación exhaustiva de todas las geometrías posibles.
-
 #pendiente[Reparación: decidir si conservar tetraedros aislados es admisible
   para el uso previsto. Si se requiere absorberlos, definir el criterio de
   aceptación, reconstruir la frontera y los vértices del agregado y mantener una
@@ -321,7 +286,17 @@ validación exhaustiva de todas las geometrías posibles.
   ausencia de caras internas en la frontera, y evaluar el kernel antes y después
   de cada modificación.]
 
-= Representación de la malla y objetivo paralelo <sec:ac-estructura>
+= Implementación <sec:ac-implementacion>
+
+El proyecto define una biblioteca C++20, `GPolyllaLib`, accesible también
+mediante el alias `GPolylla::gpolylla`, y CMake permite habilitar por separado
+el ejecutable, las pruebas y el renderer. En esta sección describimos la
+biblioteca en tres partes: el modelo de datos, la arquitectura de lectura,
+transformación y escritura, y la verificación de las particiones. Los
+diagramas de clases muestran solo los miembros públicos relevantes y los
+atributos privados que sostienen el estado del algoritmo.
+
+== Modelo de datos <sec:ac-estructura>
 
 La representación pública de la malla emplea índices enteros y arreglos
 dinámicos. `Mesh` agrupa vectores de vértices, caras y tetraedros, y `PolyMesh`
@@ -331,6 +306,14 @@ constituyen. Por lo tanto, la malla de salida conserva la subdivisión
 tetraédrica junto con la agrupación poliédrica; es decir, reducir el número de
 celdas expuestas no implica eliminar del almacenamiento los tetraedros
 originales.
+
+#figure(
+  uml-modelo-datos,
+  caption: [Modelo de datos de `3D-GPolylla` (`include/gpolylla/polylla.h`).
+    Las primitivas se referencian entre sí mediante índices enteros sobre los
+    vectores de `Mesh`, y `PolyMesh` agrega las celdas poliédricas sin
+    descartar los tetraedros.],
+) <fig:ac-uml-datos>
 
 La vecindad, por otro lado, se obtiene de manera indirecta: un tetraedro
 referencia una cara, y esta contiene las dos incidencias que permiten escoger
@@ -342,37 +325,31 @@ las ordena por sus índices de vértice ordenados. A continuación,
 ambas direcciones de incidencia. El archivo `neighbours.cpp` solo conserva
 código comentado, por lo que no representa una segunda construcción activa.
 
-El lector experimental, además, rechaza caras con más de dos incidencias y
-remapea los identificadores externos de vértices a índices internos desde cero,
-independientemente de que el archivo empiece en cero o en uno, sin insertar
-elementos ficticios. También comprueba encabezados, referencias, truncamiento,
-coordenadas no finitas, vértices repetidos, tetraedros duplicados y volumen
-nulo, y acepta comentarios, atributos y marcadores declarados.
+Las representaciones alternativas, incluidas las orientadas a ejecución
+paralela, se revisan en @sec:ea-estructuras.
 
-En cuanto al objetivo específico 2, los índices y las incidencias fijas ofrecen
-una base para separar la topología inmutable de las asignaciones. Sin embargo,
-los vectores por poliedro, el conjunto ordenado, la pila de recorrido y las
-escrituras secuenciales en `owners` requieren adaptación, de modo que esta
-representación todavía no constituye una implementación masivamente paralela.
-Las representaciones alternativas se revisan en @sec:ea-estructuras.
+== Arquitectura y flujo de datos <sec:ac-arquitectura>
 
-Por último, el contrato experimental de pertenencia y el verificador común
-comprueban cobertura, exclusividad, conectividad por caras y multiplicidad de
-la frontera. En @sec:ex-tablas, E6 construye contenedores aplanados y compara
-las capacidades reservadas por componente; su inventario distingue entrada,
-copia común de salida y auxiliares retenidos, sin identificar esos bytes con el
-RSS del proceso.
+Las clases abstractas `Reader`, `Algorithm` y `Writer` separan lectura,
+transformación y escritura, y las realizaciones utilizadas en este trabajo son
+`TetgenReader`, `CavityAlgorithm` y `VisFWriter`, como muestra
+@fig:ac-uml-arquitectura. Con esto se dispone de un núcleo reutilizable por las
+dos aplicaciones, aunque la interfaz pública mantiene geometría, conectividad y
+comportamiento en un mismo encabezado. Además, `CavityAlgorithm` conserva las
+esferas, los candidatos y los propietarios de la última ejecución, y expone el
+orden de semillas como un parámetro público.
 
-= Arquitectura y flujo de datos <sec:ac-arquitectura>
+#figure(
+  uml-arquitectura,
+  caption: [Clases de lectura, transformación y escritura. `Cavity` es un tipo
+    anidado de `CavityAlgorithm` que almacena la circunsfera de cada tetraedro,
+    y `SeedOrder` selecciona el orden de procesamiento de las semillas.],
+) <fig:ac-uml-arquitectura>
 
-El proyecto define una biblioteca C++20, `GPolyllaLib`, accesible también
-mediante el alias `GPolylla::gpolylla`, y CMake permite habilitar por separado
-el ejecutable, las pruebas y el renderer. Las interfaces `Reader`, `Algorithm`
-y `Writer` separan lectura, transformación y escritura, y las realizaciones
-utilizadas en este trabajo son `TetgenReader`, `CavityAlgorithm` y
-`VisFWriter`. Con esto se dispone de un núcleo reutilizable por las dos
-aplicaciones, aunque la interfaz pública mantiene geometría, conectividad y
-comportamiento en un mismo encabezado.
+Cabe destacar que esta jerarquía no generaliza todavía la familia Polylla:
+`CavityAlgorithm` es la única realización de `Algorithm`, y tanto el orden por
+radio como la condición de inclusión están escritos directamente en
+`cavity.cpp`, en lugar de recibirse como estrategias intercambiables.
 
 `TetgenReader` recibe las rutas a los archivos `.node` y `.ele`, lee las
 coordenadas y las cuádruplas de vértices, y construye las caras y su
@@ -382,6 +359,13 @@ escribe el encabezado ASCII de malla de poliedros, las coordenadas, las caras
 dirigidas y la pertenencia de caras a celdas, mientras que el bloque de
 vecindad entre polígonos se escribe como cero. Estas interfaces no implementan
 una lectura VisF ni una escritura TetGen.
+
+El lector experimental, además, rechaza caras con más de dos incidencias y
+remapea los identificadores externos de vértices a índices internos desde cero,
+independientemente de que el archivo empiece en cero o en uno, sin insertar
+elementos ficticios. También comprueba encabezados, referencias, truncamiento,
+coordenadas no finitas, vértices repetidos, tetraedros duplicados y volumen
+nulo, y acepta comentarios, atributos y marcadores declarados.
 
 La orientación de las caras de salida se determina respecto del vértice opuesto
 del tetraedro incidente: el escritor recorre los tetraedros de cada poliedro,
@@ -402,12 +386,26 @@ poliedro y `details.csv`.
 El logger, en tanto, declara el nivel `INFO` y escribe en la salida estándar
 con ese prefijo, sin configurar archivos de trazas ni medir memoria.
 
-En cuanto a las dependencias, QuickHull y polyhedron-kernel se fijaron por
-commit en CMake, y el manifiesto de campaña conserva además las revisiones
-efectivas de Eigen, GoogleTest y CinoLib, las huellas de los binarios y una
-copia de las fuentes. También se eliminó la inclusión local de ImGui desde
-`stat.cpp`, y se verificaron las construcciones Release de biblioteca, CLI,
-pruebas y visor.
+== Verificación de particiones
+
+El módulo `partition` define un contrato de pertenencia independiente del
+algoritmo: `fromMembership` reconstruye una `PolyMesh` a partir de un entero de
+pertenencia por tetraedro, y `validatePartition` comprueba cobertura,
+exclusividad, conectividad por caras y que la frontera de cada celda contenga
+exactamente las caras sin vecino o compartidas con otra celda. Este contrato
+permite verificar con el mismo código la salida de cavidades y la de las
+variantes Face y Edge, que `tools/experiment.cpp` integra para el capítulo
+experimental.
+
+En cuanto a las pruebas, `test/cavity_test.cpp` contiene una prueba de
+ejecución que comprueba que los contenedores del resultado no estén vacíos y
+que se conserve la cantidad de vértices, además de una comparación con una
+malla poliédrica de referencia. A esto se suman pruebas para la lectura TetGen
+y la escritura VisF, y `test/partition_test.cpp` añade casos de cobertura,
+exclusividad, conectividad, frontera, conservación de volumen, empates,
+reescalamiento, traslación, un tetraedro casi plano y rechazo de
+degeneraciones. Aun así, estos casos no constituyen una validación exhaustiva
+de todas las geometrías posibles.
 
 = Métricas implementadas y su interpretación <sec:ac-metricas>
 
@@ -417,6 +415,14 @@ Estas medidas permiten instrumentar la pregunta sobre calidad, pero por sí
 solas no establecen si una malla es admisible para un método numérico; las
 condiciones de uso de las celdas se discuten en @sec:ea-calidad y
 @sec:ea-numericos.
+
+
+#figure(
+  uml-metricas,
+  caption: [Clases de métricas (`include/gpolylla/stat.h`) y funciones de
+    verificación (`include/gpolylla/partition.h`). La envolvente convexa y el
+    kernel se delegan a las dependencias QuickHull y polyhedron-kernel.],
+) <fig:ac-uml-metricas>
 
 == Área, volumen y envolvente convexa
 
@@ -510,11 +516,6 @@ campaña usa otro exportador común de pertenencia y métricas, descrito en
 @sec:ex-metricas, que separa los cuatro estados de kernel y los valores
 indefinidos.
 
-Finalmente, las estadísticas geométricas se cronometran externamente en el
-evaluador, separadas del núcleo C++. La escritura medida en la campaña
-corresponde al archivo de pertenencia, por lo que no se compara directamente
-con una exportación VISF ni con los OFF auxiliares de la CLI histórica.
-
 = Visualización y trabajo de integración <sec:ac-visualizacion>
 
 El renderer combina OpenGL, GLFW e ImGui en una aplicación con un visor y
@@ -530,15 +531,6 @@ el panel de memoria muestra `N/A`. Es decir, esos controles no son
 funcionalidades terminadas, y la visualización tampoco prueba que la
 construcción se ejecute en GPU.
 
-Por su parte, el `README.md` mantiene como tareas abiertas añadir mallas de
-prueba, visualizar la envolvente convexa, las cavidades y los tetraedros
-aislados, centrar la cámara en un poliedro, corregir los controles de zoom y
-clic, y adaptar Face y Edge. Como completados marca el cálculo de volumen, el
-cálculo de envolvente convexa y la incorporación de cálculos a la
-visualización. Esa lista refleja el estado de seguimiento del repositorio,
-mientras que los detalles y limitaciones de cada función se han descrito en
-este capítulo a partir del código.
-
 #pendiente[Integración y visualización: incorporar las tareas abiertas del
   README a una verificación funcional. Conectar cada acción del visor con una
   operación comprobable, añadir vistas de cavidad, envolvente y celdas aisladas,
@@ -546,72 +538,12 @@ este capítulo a partir del código.
   completar los adaptadores Face y Edge antes de ofrecer comparaciones entre
   variantes desde la interfaz.]
 
-= Propuesta de versión paralela <sec:ac-paralelo>
-
-En esta sección proponemos un diseño para el objetivo específico 5 y la cuarta
-pregunta de investigación; no se trata de una implementación paralela
-disponible. El esquema conceptual se apoya en la separación entre cálculos
-locales, crecimiento con conflictos y construcción de salida revisada en
-@sec:ea-paralelo. Cabe destacar que no se trasladan al algoritmo de esta tesis
-las garantías de las cavidades de inserción de Delaunay, debido a que aquí la
-operación consiste en asignar tetraedros existentes.
-
-Se propone comenzar por el cálculo de circunsferas, donde cada tarea leería
-los cuatro vértices de un tetraedro y escribiría su centro y radio en una
-posición propia. Luego, la ordenación produciría prioridades globales, con un
-desempate por índice especificado explícitamente. Esta adición sería una
-decisión nueva, por lo que antes de comparar salidas se debería fijar el mismo
-desempate en la referencia secuencial.
-
-Para sustituir la recursión se propone una lista de trabajo de pares
-`(semilla, tetraedro)`, en la que cada ronda examinaría las caras vecinas y
-generaría propuestas de incorporación usando el predicado ya definido. Como
-varias propuestas pueden coincidir en un mismo tetraedro, ejecutar en paralelo
-la escritura ordinaria de `owners` no resuelve esa competencia. Por esto, se
-propone separar la producción de candidaturas de su aceptación, arbitrar las
-coincidentes mediante prioridades y publicar después el estado de propiedad
-aceptado.
-
-Sin embargo, la prioridad por sí sola no demuestra equivalencia con el
-recorrido secuencial, ya que un tetraedro reclamado puede ser el acceso que
-otra región necesita para alcanzar vecinos posteriores. Debido a esto, un
-diseño que permita reemplazar propietarios tendría que retirar o recalcular
-las expansiones dependientes, mientras que uno que solo acepte propietarios
-definitivos tendría que demostrar que su selección no contradice las
-prioridades pendientes. Como primer paso, se propone estudiar un esquema por
-lotes de regiones que no compartan tetraedros candidatos, posponiendo las
-regiones en conflicto. La equivalencia, la terminación y el costo de descubrir
-esos lotes quedan por establecer.
-
-Para generar las listas de salida, se propone contar por región los tetraedros
-y caras aceptados, calcular desplazamientos mediante sumas prefijas y llenar
-arreglos aplanados. Los vértices podrían deduplicarse ordenando pares
-`(región, vértice)`, en lugar de mantener un `std::set` por tarea. Esta
-representación debe distinguir las caras internas, las interfaces entre
-regiones y la frontera exterior. Si bien la propuesta reutiliza los índices de
-entrada, requiere implementar la compactación y definir quién escribe cada
-incidencia.
-
-Por último, se propone validar primero la propiedad exclusiva y la
-reproducibilidad en memoria compartida, antes de abordar las transferencias y
-la granularidad en GPU. La evaluación debería distinguir el tiempo del núcleo
-del tiempo de extremo a extremo, incluyendo lectura y transferencias. Esta es,
-en todo caso, una secuencia de desarrollo propuesta.
-
-#pendiente[Diseño paralelo: escoger con el autor el contrato de corrección, ya
-  sea igualdad de partición con la referencia secuencial o partición válida bajo
-  una nueva prioridad por rondas. Formalizar el progreso y la resolución de
-  conflictos, implementar casos con regiones superpuestas y comprobar
-  cobertura, exclusividad, conectividad y reproducibilidad al variar los hilos.
-  Solo después medir tiempo por fase, trabajo repetido, rondas, memoria máxima y
-  transferencias, con tamaño de problema fijo y creciente. No se han ejecutado
-  estas mediciones.]
-
 // Trazabilidad factual (fuentes relativas a la raíz del workspace):
 // A01 Alcance e hipótesis: InformeTesis/main.typ:147-211, 240-248;
 //     propuesta.pdf, secciones 4-8 (antecedente de planificación).
 // A02 Interfaz y tipos: 3D-GPolylla/include/gpolylla/polylla.h:15-148.
-// A03 Generalización proyectada: 3D-GPolylla/README.md:11-21;
+// A03 Generalización proyectada (movida a trabajo futuro, conclusion.typ):
+//     3D-GPolylla/README.md:11-21;
 //     docs/superpowers/specs/2026-07-28-gpolylla-redesign-design.md:5-23.
 // A04 Circunsfera y aceptación: 3D-GPolylla/src/cavity.cpp:9-45;
 //     3D-GPolylla/src/utils.h:18-25; polylla.h:15-18,123-129.
@@ -637,4 +569,8 @@ en todo caso, una secuencia de desarrollo propuesta.
 // A21 Agregados visor: src/renderer/main.cpp:1318-1368.
 // A22 Cobertura y errores CSV: src/exe/main.cpp:27-125; detalle:194-241.
 // A23 Visor/acciones pendientes: src/renderer/main.cpp:1557-1670;
-//     README.md:11-21. Paralelismo: diseño propuesto, sin resultados.
+//     README.md:11-21.
+// A24 Contrato de pertenencia: include/gpolylla/partition.h;
+//     src/partition.cpp:8-91; test/partition_test.cpp.
+// A25 Diagramas UML: capitulos/uml-gpolylla.typ desde polylla.h, stat.h y
+//     partition.h. Paralelismo: movido a conclusion.typ (trabajo futuro).
