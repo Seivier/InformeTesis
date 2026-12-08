@@ -10,8 +10,9 @@ En este capítulo describiremos el algoritmo de cavidades implementado en
 métricas y la herramienta de visualización desarrolladas para inspeccionar sus
 resultados. El algoritmo recorre la malla por vecinos de cara, al igual que
 Polylla Face, pero reemplaza el criterio de unión: un tetraedro se incorpora a
-una región cuando su circuncentro cae dentro de la circunsfera de la semilla.
-Los antecedentes de la familia Polylla tridimensional se revisan en
+una región cuando su circuncentro cae dentro de la circunsfera de la semilla y
+su contacto con la región ya construida es un disco de una a tres caras
+(@sec:ac-contacto). Los antecedentes de la familia Polylla tridimensional se revisan en
 @sec:ea-poliedros, y la evaluación de la hipótesis de calidad y eficiencia se
 presenta en el capítulo experimental.
 
@@ -62,9 +63,10 @@ exacto.
 
 Con esto, definimos la *cavidad construida* $C_s$ como el conjunto de
 tetraedros que el recorrido de vecinos por cara alcanza desde $s$, que
-satisfacen esa condición y que todavía no tienen propietario al momento de ser
-visitados. La semilla se incorpora directamente y el test geométrico se aplica
-solo a sus vecinos. Conviene distinguir entonces la esfera de referencia de la
+satisfacen esa condición, que todavía no tienen propietario al momento de ser
+visitados y que cumplen la condición de contacto de la @sec:ac-contacto. La
+semilla se incorpora directamente y los dos tests se aplican solo a sus
+vecinos. Conviene distinguir entonces la esfera de referencia de la
 región discreta que finalmente se construye, ya que no se exige que los
 vértices del vecino estén dentro de la esfera, ni que su circunsfera esté
 contenida en ella, ni que el volumen del tetraedro completo quede dentro de la
@@ -86,6 +88,40 @@ incorporados, y no solo con los de las caras externas. Además, la frontera
 sigue triangulada, ya que la construcción no fusiona triángulos coplanares en
 caras poligonales mayores.
 
+== Condición de contacto con la región <sec:ac-contacto>
+
+La condición geométrica anterior no impide que una región se toque a sí misma.
+Un tetraedro puede cumplirla y, aun así, unirse a la región por una sola arista
+o por un solo vértice, o rodear una cavidad interior. En esos casos la
+frontera de la celda deja de ser una superficie _manifold_ (_pinzamiento_ por
+arista o por vértice), y el verificador de fronteras que exige el método de
+elementos virtuales (V0) la rechaza. Por esta razón, el crecimiento exige además que
+el tetraedro se una a la región como en un _shelling_: su intersección con ella
+debe ser un disco formado por caras completas del tetraedro.
+
+Sea $C$ el conjunto de tetraedros que ya pertenecen a la región de la semilla
+y sea $t$ un candidato libre cuyo circuncentro satisface la condición
+geométrica. Sea $S(t)$ el conjunto de caras de $t$ cuyo otro tetraedro
+incidente pertenece a $C$. El candidato se acepta si se cumplen las tres
+condiciones siguientes:
+
++ $1 <= |S(t)| <= 3$. Con $|S(t)| = 0$ no hay contacto por cara, y con
+  $|S(t)| = 4$ el tetraedro cerraría una cavidad rodeada por la región.
++ Todo vértice de $t$ que ya es vértice de algún tetraedro de $C$ pertenece a
+  una cara de $S(t)$.
++ Toda arista de $t$ cuyos dos extremos pertenecen a caras de $S(t)$, pero que
+  no es arista de ninguna de ellas, no es arista de ningún tetraedro de $C$.
+
+Las condiciones (2) y (3) dicen que la intersección de $t$ con la región no
+contiene más vértices ni aristas que los de las caras de $S(t)$. Con una,
+dos o tres caras de un mismo tetraedro, esa unión es un triángulo, dos
+triángulos con una arista común o tres triángulos en torno a un vértice, es
+decir, un disco. Un candidato rechazado queda libre y puede evaluarse de nuevo
+si se lo alcanza por otra cara, porque el resultado depende de la región en ese
+instante. Esta regla es local y no se presenta como una demostración de que
+toda frontera final sea _manifold_; su respaldo es la prueba de casos mínimos y
+la verificación V0 de la @sec:ac-legacy.
+
 #pendiente[Figura: preparar, a partir de una malla pequeña elegida por el autor,
   una vista con la semilla, su circunsfera, los circuncentros aceptados y
   rechazados, y las caras de frontera. Mostrar un tetraedro cuyo circuncentro
@@ -98,6 +134,10 @@ caras poligonales mayores.
 El punto de entrada del algoritmo es `CavityAlgorithm::operator()`, que ejecuta
 tres fases activas: el cálculo de circunsferas y el orden de las semillas, el
 crecimiento de las regiones por caras y la reconstrucción de sus fronteras.
+El crecimiento tiene dos modos, `Growth::Ball`, que es el predeterminado y
+aplica la condición de contacto de la @sec:ac-contacto, y `Growth::Legacy`, que
+conserva el comportamiento anterior para comparaciones pareadas
+(@sec:ac-legacy).
 
 == Circunsferas y orden de semillas
 
@@ -134,15 +174,25 @@ lista de tetraedros. El recorrido, implementado en
 el tetraedro visitado a la semilla y lo añade a la lista, luego incorpora sus
 vértices al conjunto y, finalmente, examina sus cuatro caras.
 
-Para cada cara, el recorrido actúa según lo que encuentra al otro lado. Si no
-hay un tetraedro, la cara se incorpora a la frontera. Si el vecino ya tiene
-propietario, la cara se añade solo cuando ese propietario es otra semilla. Por
-último, si el vecino está libre, se compara su circuncentro con la esfera de la
-semilla inicial; si satisface la condición, el recorrido continúa por él
-mediante una pila explícita de marcos, y en caso contrario se registra la cara
-como frontera. Esta pila conserva el orden de exploración de la formulación
-recursiva, y la esfera usada no cambia a medida que avanza el recorrido.
+Para cada cara, el recorrido mira el tetraedro del otro lado. Si no existe,
+o si ya tiene propietario, no hace nada. Si está libre, se compara su
+circuncentro con la esfera de la semilla inicial y, solo en el modo `Ball`,
+`canAttach` comprueba la condición de contacto. Cuando ambas pruebas se
+cumplen, el recorrido continúa por ese vecino mediante una pila explícita de
+marcos; en caso contrario, el vecino queda libre. Esta pila conserva el orden de
+exploración de la formulación recursiva, y la esfera usada no cambia a medida
+que avanza el recorrido. El recorrido no acumula caras de frontera: estas se
+obtienen de la pertenencia final (@sec:ac-frontera).
 
+`canAttach` recibe el candidato, la semilla y el conjunto de vértices de la
+región. Recorre las cuatro caras del candidato, cuenta las que tienen al otro
+lado un tetraedro de la semilla y acumula, en máscaras de cuatro bits, los
+vértices y las aristas cubiertos por esas caras. Rechaza si el conteo es cero o
+cuatro. Luego rechaza cada vértice no cubierto que ya pertenezca al conjunto de
+vértices de la región (condición 2). Para cada arista no cubierta con ambos
+extremos cubiertos (condición 3) recorre la estrella del primer extremo, que
+proviene del índice de la @sec:ac-indice, y rechaza si algún tetraedro de la
+semilla incidente en él contiene también al otro extremo.
 
 #figure(
   block(width: 100%, inset: 8pt, stroke: 0.5pt)[
@@ -154,13 +204,14 @@ recursiva, y la esfera usada no cambia a medida que avanza el recorrido.
         candidatos.agregar(t)
       ordenar candidatos por esfera[t].radio creciente
       dueño[t] = -1 para todo t
+      si modo == Ball: construir índice de estrellas de vértice
       R.vértices, R.caras, R.tetraedros = copias de M
       para s en candidatos:
         si dueño[s] != -1: continuar
-        U = conjunto vacío; B = []; C = []
-        visitar(s, s, U, B, C)
+        U = conjunto vacío; C = []
+        visitar(s, s, U, C)
         para t en C: R.tetraedros[t].poliedro = |R.celdas|
-        R.celdas.agregar(Poliedro(U, B, C))
+        R.celdas.agregar(Poliedro(U, [], C))
       reconstruir fronteras desde los propietarios finales
       devolver R
     ```
@@ -174,26 +225,21 @@ recursiva, y la esfera usada no cambia a medida que avanza el recorrido.
   block(width: 100%, inset: 8pt, stroke: 0.5pt)[
     #set text(size: 9pt)
     ```text
-    visitar(t, s, U, B, C):
+    visitar(t, s, U, C):
       dueño[t] = s; C.agregar(t)
       insertar en U los cuatro vértices de t
       para f en caras(t):
         u = tetraedro al otro lado de f
-        si u == -1:
-          B.agregar(f); continuar
-        si dueño[u] != -1:
-          si dueño[u] != s: B.agregar(f)
-          continuar
-        si esfera[s].contiene(esfera[u].centro):
-          visitar(u, s, U, B, C)
-        en otro caso:
-          B.agregar(f)
+        si u == -1 o dueño[u] != -1: continuar
+        si esfera[s].contiene(esfera[u].centro)
+           y (modo == Legacy o puedeAdjuntar(u, s, U)):
+          visitar(u, s, U, C)
     ```
   ],
   caption: [Formulación recursiva equivalente al recorrido que
-    `src/cavity.cpp` implementa con una pila explícita. La reconstrucción final
-    de fronteras es defensiva, y la pertenencia se evalúa respecto de la
-    semilla.],
+    `src/cavity.cpp` implementa con una pila explícita. `puedeAdjuntar`
+    corresponde a `DepthFirstSearch::canAttach`. Un vecino rechazado queda
+    libre y la frontera se reconstruye al final.],
 ) <alg:ac-recorrido>
 
 Hay que tener en cuenta que los identificadores de propietario tienen dos
@@ -204,18 +250,16 @@ no deben intercambiarse al consultar una región o al exportar resultados. Los
 accesores de `CavityAlgorithm`, por su parte, permiten consultar las esferas,
 los candidatos y los propietarios después de la ejecución.
 
-== Reconstrucción de la frontera
+== Reconstrucción de la frontera <sec:ac-frontera>
 
-Cabe destacar que la condición de aceptación depende solo del par formado por
-la semilla y el vecino, y no de la ruta por la que se llega a este último. Por
-lo tanto, un vecino rechazado desde una cara también se rechaza desde cualquier
-otra mientras crece la misma cavidad, de modo que las caras registradas por el
-recorrido ya constituyen la frontera de la celda. Aun así, la implementación
-reconstruye la frontera después de asignar todos los propietarios,
+La condición geométrica depende solo del par formado por la semilla y el
+vecino, pero la condición de contacto depende de la región en el momento de la
+visita, de modo que un vecino rechazado desde una cara puede aceptarse después
+desde otra. Por ello, el recorrido no registra caras de frontera: la
+implementación las reconstruye después de asignar todos los propietarios,
 considerando expuesta una cara si no tiene vecino o si sus tetraedros
-incidentes pertenecen a celdas diferentes. Este paso es una verificación
-defensiva, la cual no altera la pertenencia y hace que la frontera no dependa
-de la contabilidad del recorrido.
+incidentes pertenecen a celdas diferentes. Con esto, la frontera no depende de
+la contabilidad del recorrido.
 
 == Propiedades y costo
 
@@ -258,6 +302,59 @@ cosféricos, y el caso casi plano tiene altura $10^(-8)$. Además, se comprueba
 que la pertenencia del caso pequeño se mantiene igual bajo escalas $10^(-3)$ y
 $10^3$ y bajo traslación. No obstante, estos ensayos no eliminan la necesidad
 de registrar los rechazos numéricos en las campañas grandes.
+
+== Índice de estrellas de vértice <sec:ac-indice> 
+
+La condición 3 de la @sec:ac-contacto necesita saber si un tetraedro de la
+región contiene dos vértices dados. Para responderlo sin recorrer toda la malla,
+el modo `Ball` construye antes del crecimiento una estructura comprimida de
+estrellas de vértice: un arreglo `incident` con los cuatro índices de vértice de
+cada tetraedro invertidos (el tetraedro se registra una vez por cada uno de sus
+vértices) y un arreglo `offsets` de $V + 1$ posiciones que delimita la estrella
+de cada vértice. Se construye con un conteo, una suma acumulada y un llenado
+inverso, en tiempo $O(N + V)$. La estrella de un vértice, filtrada por el otro
+extremo, entrega también el abanico de tetraedros de una arista. En 64 bits el
+índice ocupa $16 N + 8 (V + 1)$ bytes (cuatro `int` por tetraedro y un
+`size_t` por vértice, más el desplazamiento final), y se libera cuando termina
+el crecimiento, de modo que no forma parte de la salida. El modo `Legacy` no lo
+construye.
+
+Cada candidato examina a lo sumo seis pares de vértices, y para cada uno recorre
+una estrella. Si $d$ es el tamaño máximo de una estrella de vértice, una cota
+gruesa del costo de una comprobación es $O(d)$, más el costo logarítmico de
+consultar el conjunto de vértices de la región. Como cada tetraedro puede
+evaluarse a lo sumo desde sus cuatro caras, el crecimiento pasa a costar
+$O(N d + N log N)$ en el peor caso, y la construcción total $O(V + F + N d + N
+log N)$. Estas cotas se deducen del control de flujo y no son mediciones: no se acota
+$d$ de manera general y su efecto sobre el tiempo debe medirse. En
+cuanto a la memoria, la construcción añade el índice transitorio al espacio
+$O(V + F + N)$ descrito antes.
+
+== Crecimiento `Legacy` y motivación <sec:ac-legacy>
+
+El modo `Legacy` acepta un vecino libre con solo la condición geométrica. Se
+conserva para reproducir la campaña principal y comparar ambos modos con las
+mismas entradas: las 24 pertenencias `Legacy` de la verificación rápida tuvieron
+los mismos hashes SHA-256 que en esa campaña. El cambio de modo predeterminado
+nace de la validación para VEM (V0), que exige una frontera _manifold_ en cada
+celda. Sobre 121 mallas sintéticas de la segunda campaña, 119 pasaron V0 con
+`Ball`, frente a 8 con `Legacy`. Las dos mallas restantes con `Ball` no pasan
+por un fallo ya registrado en la campaña principal, no por la frontera. Con
+`Legacy`, el verificador detectó 4.713 celdas con arista no _manifold_ y 169
+con vértice no _manifold_#footnote[Resultado de la etapa V0 de la segunda campaña
+  (`c2/v0.json`, 2026-12-08). Detalle del diagnóstico en
+  `docs/ejecucion-vem-20261207.md`.].
+
+El cambio casi no altera la agregación. En una verificación rápida con las 12
+entradas sintéticas archivadas de cada escala, la reducción pasó de 77,71 % a
+77,69 % con 1.000 vértices objetivo y de 79,37 % a 79,34 % con 5.000, mientras
+que la fracción de celdas con kernel confirmado subió de 99,09 % a 99,26 % y de
+99,01 % a 99,18 %. Son 12 mallas por escala y no sustituyen la reevaluación
+completa (@sec:ex-tablas). Las pruebas de `test/cavity_test.cpp` fijan el
+comportamiento con dos subcomplejos extraídos de una malla Poisson sintética,
+uno con pinzamiento por arista y otro por vértice, además de la cobertura exacta
+de los tetraedros en los cuatro órdenes de semilla y el rechazo de un
+tetraedro coplanar en ambos modos.
 
 == Alcance: sin fase de reparación <sec:ac-reparacion>
 
@@ -337,13 +434,14 @@ transformación y escritura, y las realizaciones utilizadas en este trabajo son
 dos aplicaciones, aunque la interfaz pública mantiene geometría, conectividad y
 comportamiento en un mismo encabezado. Además, `CavityAlgorithm` conserva las
 esferas, los candidatos y los propietarios de la última ejecución, y expone el
-orden de semillas como un parámetro público.
+orden de semillas y el modo de crecimiento (`Growth`) como parámetros públicos.
 
 #figure(
   uml-arquitectura,
   caption: [Clases de lectura, transformación y escritura. `Cavity` es un tipo
     anidado de `CavityAlgorithm` que almacena la circunsfera de cada tetraedro,
-    y `SeedOrder` selecciona el orden de procesamiento de las semillas.],
+    `SeedOrder` selecciona el orden de procesamiento de las semillas y `Growth`
+    el modo de crecimiento (`Ball` por defecto o `Legacy`).],
 ) <fig:ac-uml-arquitectura>
 
 Cabe destacar que esta jerarquía no generaliza todavía la familia Polylla:
@@ -400,7 +498,8 @@ experimental.
 En cuanto a las pruebas, `test/cavity_test.cpp` contiene una prueba de
 ejecución que comprueba que los contenedores del resultado no estén vacíos y
 que se conserve la cantidad de vértices, además de una comparación con una
-malla poliédrica de referencia. A esto se suman pruebas para la lectura TetGen
+malla poliédrica de referencia y las pruebas de pinzamiento de la
+@sec:ac-legacy. A esto se suman pruebas para la lectura TetGen
 y la escritura VisF, y `test/partition_test.cpp` añade casos de cobertura,
 exclusividad, conectividad, frontera, conservación de volumen, empates,
 reescalamiento, traslación, un tetraedro casi plano y rechazo de
@@ -572,5 +671,10 @@ construcción se ejecute en GPU.
 //     README.md:11-21.
 // A24 Contrato de pertenencia: include/gpolylla/partition.h;
 //     src/partition.cpp:8-91; test/partition_test.cpp.
+// A26 Crecimiento Ball/Legacy y verificación de contacto: src/cavity.cpp
+//     (DepthFirstSearch::canAttach, índice de estrellas); polylla.h:128-133;
+//     test/cavity_test.cpp (RejectsEdgePinch, RejectsVertexPinch); commit
+//     fb09a95 del repositorio de experimentos VEM; cifras V0 y verificación
+//     rápida: c2/v0.json y docs/ejecucion-vem-20261207.md.
 // A25 Diagramas UML: capitulos/uml-gpolylla.typ desde polylla.h, stat.h y
 //     partition.h. Paralelismo: movido a conclusion.typ (trabajo futuro).

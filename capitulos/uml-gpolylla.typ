@@ -98,6 +98,7 @@
       "CavityAlgorithm",
       center: (0, -5),
       attributes: (
+        "+ growth: Growth",
         "+ seedOrder: SeedOrder",
         "+ randomSeed: unsigned",
         "- cavities_: vector<Cavity>",
@@ -119,8 +120,14 @@
       methods: ("+ isInside(Vertex): bool",),
     ),
     class(
+      "Growth",
+      center: (1.2, -10.5),
+      type: "enum",
+      attributes: ("+ Ball", "+ Legacy"),
+    ),
+    class(
       "SeedOrder",
-      center: (3.5, -10),
+      center: (5.4, -10),
       type: "enum",
       attributes: (
         "+ Ascending",
@@ -135,6 +142,7 @@
     inheritance("CavityAlgorithm", "Algorithm"),
     inheritance("VisFWriter", "Writer"),
     composition("CavityAlgorithm", "Cavity", from-side: "south", to-side: "north"),
+    dependency("CavityAlgorithm", "Growth", from-side: "south", to-side: "north"),
     dependency("CavityAlgorithm", "SeedOrder", from-side: "south", to-side: "north"),
   ),
 )
