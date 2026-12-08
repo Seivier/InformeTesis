@@ -1,3 +1,5 @@
+#import "pendiente.typ": pendiente
+
 = Alcance y preguntas de evaluación <sec:ex-alcance>
 
 En esta campaña evaluaremos distintas particiones de una misma malla tetraédrica,
@@ -19,6 +21,14 @@ numérica de VEM ni como medición de aceleración paralela.
     [4], [E8 condicionado], [Sin variante paralela validada; no se mide aceleración],
   ), caption: [Preguntas de investigación y alcance efectivo de la campaña.],
 ) <tab:ex-preguntas>
+
+#pendiente[Todos los resultados de este capítulo (E1, E2, E4, E5 y E6) se
+  obtuvieron con el crecimiento `Legacy` de las cavidades, descrito en la
+  @sec:ac-legacy. La segunda campaña (C2) repite las etapas de Cavidades con el
+  crecimiento `Ball`, predeterminado, y sigue en ejecución; la tercera (C3),
+  con los comparadores de Álvarez y la reconstrucción del Algoritmo 4 de P005,
+  no se ha iniciado. Los números de este capítulo no se reemplazan hasta
+  cerrar esas campañas.]
 
 Los criterios de aceptación se fijaron antes de las mediciones principales. En
 particular, la partición debe cubrir cada tetraedro exactamente una vez, estar
@@ -165,6 +175,11 @@ calidad solicitada al mallador no se interpreta como una certificación
 independiente de la calidad de cada tetraedro, especialmente bajo el límite de
 puntos Steiner.
 
+#pendiente[C3 agregará como comparadores el código de Álvarez (seis criterios
+  Face y un criterio Edge, con `.sort()` en la reparación) y la reconstrucción
+  propia del Algoritmo 4 de P005 (@sec:ta-linaje). Su resultado se registra
+  cuando termine la campaña; hasta entonces no se informan cifras.]
+
 Los comparadores principales son Face, en sus variantes por área y por radio
 inscrito geométrico, antes y después de reparar; Edge, como implementación de
 referencia no publicada, y una agregación de pares inspirada en
@@ -268,6 +283,31 @@ partir de las medianas por entrada y variante, y los fallos nunca se incorporan
 como tiempos o calidades nulos.
 
 = Resultados y contraste <sec:ex-tablas>
+
+== Alcance de estos resultados frente al crecimiento de cavidades <sec:ex-alcance-legacy>
+
+Las cifras de Cavidades de esta sección provienen de C1, que usó el crecimiento
+`Legacy`. Ese modo no impide que una celda se toque a sí misma por una arista o
+un vértice, y el verificador de fronteras de C1 no lo detectaba. La etapa V0
+de C2 lo mostró: sobre 121 mallas, 8 pasan con `Legacy` y 119 con `Ball`
+(@sec:ac-legacy). En una verificación rápida de 12 mallas por escala, la
+reducción y el kernel casi no cambian (77,71 % frente a 77,69 % y 99,09 %
+frente a 99,26 % con 1.000 vértices; 79,37 % frente a 79,34 % y 99,01 % frente
+a 99,18 % con 5.000), pero eso no sustituye la reevaluación completa.
+
+Quedan por superar, cuando C2 termine, las filas de Cavidades de las
+@tab:ex-calidad a @tab:ex-calidad-real, los contrastes de E1 (órdenes de
+semilla), H3a, H3b y H3c, la muestra real de E4, las mediciones de Cavidades de
+E5 (@tab:ex-recursos, @tab:ex-limites) y las capacidades de E6
+(@tab:ex-memoria). No cambian por esta razón las filas de Face, Edge y Pares, ni
+la descripción de los comparadores. Los valores medidos con `Legacy` conservan
+validez como resultado de ese modo, pero no deben leerse como el de la versión
+predeterminada actual.
+
+#pendiente[Insertar aquí los resultados de C2 (Cavidades con `Ball`: E1, E2,
+  E4, E5, E6 y V0) y de C3 (comparadores de Álvarez y Algoritmo 4) cuando
+  existan los archivos `COMPLETADO.json` correspondientes. Revisar entonces
+  H3a, H3b y H3c y el resumen. No copiar valores parciales.]
 
 #[
   #set par(justify: false)
@@ -439,7 +479,7 @@ sistema anfitrión limita la interpretación de diferencias temporales pequeñas
     columns: (0.6fr, 1.2fr, 2.6fr), inset: 4pt,
     table.header([*ID*], [*Extensión*], [*Estado y consecuencia*]),
     [E3], [Voronoi], [Extensión opcional excluida del núcleo; no se presenta como comparador medido],
-    [E7], [VEM], [Sin solver validado al cierre de E2; no se afirma convergencia ni aptitud numérica],
+    [E7], [VEM], [Sin solver validado al cierre de E2; no se afirma convergencia ni aptitud numérica. La evaluación de VEM está planificada con las mallas de C2 y C3 y no tiene resultados en este documento],
     [E8], [Paralelismo], [Sin implementación paralela validada; no se calcula aceleración],
   ), caption: [Extensiones excluidas conforme a las condiciones del plan.],
 ) <tab:ex-paralelo>

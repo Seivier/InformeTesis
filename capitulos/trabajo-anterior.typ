@@ -28,8 +28,8 @@ semiaristas @salinasfernandez2025phd.
 
 El segundo eslabón es el trabajo de Álvarez, coautora de la evaluación de
 Polylla 3D Face con Salinas-Fernández e Hitschfeld-Kahler
-@salinasfernandez2025exploring. Su memoria de título amplía esa versión
-tridimensional. #pendiente[Citar y resumir la memoria de Magdalena Álvarez
+@salinasfernandez2025exploring. Su memoria de título pertenece a la misma línea
+de generación poliédrica. #pendiente[Citar y resumir la memoria de Magdalena Álvarez
   (Universidad de Chile): título, año, grado y resultados sobre los criterios
   de unión Face y Edge. El PDF no está disponible localmente y la ficha del DCC
   no confirma la autoría (docs/antecedente-alvarez.md del repositorio de

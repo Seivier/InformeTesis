@@ -48,6 +48,11 @@
   reduce en 30.9–51.3 % la capacidad de las listas por celda en los cuatro
   casos medidos. La validación para VEM y la del diseño paralelo quedan como
   trabajo futuro.
+
+  Las mediciones anteriores se obtuvieron con el crecimiento original de las
+  cavidades. La validación para VEM mostró que este permite celdas con frontera
+  no _manifold_, por lo que el algoritmo incorpora ahora una verificación de
+  contacto (@sec:ac-contacto) y la reevaluación con esa versión queda pendiente.
 ]
 
 // #dedicatoria[

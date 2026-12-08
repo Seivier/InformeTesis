@@ -157,8 +157,8 @@ permiten además usar radio decreciente con el mismo desempate, el orden de
 índices y una permutación pseudoaleatoria con semilla registrada; sus efectos
 se evalúan en el capítulo experimental.
 
-En particular, la comparación E1 de @sec:ex-tablas confirma que el orden afecta
-tanto la reducción como el kernel en las familias aleatorias estudiadas: en
+En particular, la comparación E1 de @sec:ex-tablas, medida con el crecimiento
+`Legacy` (@sec:ac-legacy), indica que el orden afecta tanto la reducción como el kernel en las familias aleatorias estudiadas: en
 esas entradas, el radio creciente conserva más celdas y una mayor fracción
 confirmada de kernel que el radio decreciente. Este resultado, acotado a esas
 familias, respalda una elección operativa, pero no demuestra que el radio

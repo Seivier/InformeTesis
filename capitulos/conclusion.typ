@@ -3,17 +3,19 @@
 Este trabajo define e implementa una construcción secuencial por cavidades,
 distinta tanto de las regiones terminales como de las cavidades de inserción de
 Delaunay. Su definición operacional combina una prioridad de semillas con la
-aceptación de circuncentros respecto de una esfera fija, y la implementación
-añade desempates, doble precisión, un recorrido iterativo y una verificación
+aceptación de circuncentros respecto de una esfera fija y una verificación
+de que el contacto con la región sea un disco de una a tres caras
+(@sec:ac-contacto). La implementación añade desempates, doble precisión, un recorrido iterativo y una verificación
 defensiva de fronteras. El contrato de pertenencia permite
 comparar las variantes con un mismo verificador y evaluador, sin exigir que
 compartan su estructura interna.
 
-La campaña de la @sec:ex-alcance procesa 919 combinaciones previstas,
+La campaña de la @sec:ex-alcance, que usó el crecimiento original, procesa 919 combinaciones previstas,
 conservando las salidas, los fallos y sus causas, auditando las ausencias de
 kernel y separando la incertidumbre numérica de la variación entre mallas. En
 cuanto a la hipótesis, la mejora mínima de kernel no queda respaldada con el
-umbral fijado. La contribución empírica consiste, entonces, en
+umbral fijado. Esos números se medirán de nuevo con el crecimiento corregido
+(@sec:ex-alcance-legacy). La contribución empírica consiste, entonces, en
 caracterizar el compromiso entre kernel, reducción, cobertura y recursos de
 esta estrategia.
 
@@ -21,7 +23,11 @@ esta estrategia.
 
 *Pregunta 1: construcción, semillas y refinamiento.* El control de propiedad y
 el recorrido por caras producen cobertura exclusiva y conectividad en las
-salidas aceptadas, cuyas fronteras comprueba el verificador. E1 confirma que el orden importa: frente a radio creciente, el radio
+salidas aceptadas, cuyas fronteras comprueba el verificador de C1. Ese verificador no detectaba
+celdas que se tocan a sí mismas por una arista o un vértice; la validación para
+VEM sí lo hizo y motivó la verificación de contacto (@sec:ac-legacy), con la
+que 119 de 121 mallas pasan frente a 8 con el crecimiento original. E1 (medido
+con este último) confirma que el orden importa: frente a radio creciente, el radio
 decreciente aumenta la reducción mediana en unos 10.7 puntos en Random y
 Poisson, pero disminuye el kernel confirmado, mientras que Grid no distingue
 esos órdenes en las entradas estudiadas. Cabe destacar que la reparación de
@@ -40,7 +46,9 @@ capacidad retenida, el ahorro estimado baja a 3.4–8.0 %, debido a que se
 conserva la subdivisión tetraédrica junto con sus estructuras comunes. Medir el
 máximo residente de un _backend_ aplanado completo queda como extensión.
 
-*Pregunta 3: viabilidad, kernel, reducción y límites.* Cavidades completa las
+*Pregunta 3: viabilidad, kernel, reducción y límites.* Las cifras siguientes
+corresponden al crecimiento original (C1) y quedan sujetas a reevaluación.
+Cavidades completa las
 60 mallas sintéticas principales y 58 de los 60 modelos reales estratificados,
 y en estos últimos alcanza una reducción mediana de 76.54 % y medianas de las
 cotas de kernel de 99.52–99.93 %. Su cobertura se ve limitada por los dos
@@ -76,7 +84,9 @@ exista una variante validada, no se informa aceleración.
 = Trabajo futuro y balance de la hipótesis <sec:co-futuro>
 
 La prioridad es ampliar la robustez numérica sin ocultar los errores
-observados. Para ello, se deben resolver las celdas muy delgadas no
+observados. Primero corresponde cerrar C2 y C3 y actualizar los resultados de
+Cavidades con el crecimiento corregido, junto con los comparadores de Álvarez y
+la reconstrucción del Algoritmo 4. Para ello, se deben resolver las celdas muy delgadas no
 tetraédricas, sustituir la prueba de invertibilidad de la circunsfera por un
 criterio coherente con el del lector y validar una reparación que preserve la
 cobertura y la conectividad. Luego, corresponde repetir las comparaciones con
