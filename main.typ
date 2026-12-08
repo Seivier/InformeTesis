@@ -100,6 +100,18 @@
   describe los agregados obtenidos @salinasfernandez2025exploring
   (@sec:ta-polylla-3d).
 
+  Esta tesis se sitúa en la continuación de esa línea de trabajo
+  (@sec:ta-linaje). La tesis doctoral de Salinas-Fernández presenta Polylla en
+  dos dimensiones y una versión preliminar en tres @salinasfernandez2025phd, y
+  Álvarez, coautora de la evaluación de Polylla 3D Face, desarrolló una
+  memoria de título en la misma línea
+  @salinasfernandez2025exploring. #pendiente[Citar la memoria de título de
+    Magdalena Álvarez (Universidad de Chile). No se dispone de su PDF ni de una
+    ficha verificada con título, año y URL; no inventar los datos. Confirmar
+    con la autora y la profesora guía el alcance exacto de su estudio de los
+    criterios de unión Face y Edge antes de describirlo.]
+  // TODO(cita): memoria de Álvarez; ver capitulos/trabajo-anterior.typ (sec:ta-linaje).
+
   // Este consiste en ir uniendo los triángulos por su arista más larga, esta
   // transformación lleva a la creación de 'regiones' las cuales se corresponden a la
   // unión de los _longest-edge propagation path_ @rivara que terminan en el mismo lugar.

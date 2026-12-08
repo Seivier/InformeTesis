@@ -14,6 +14,65 @@ las propiedades que estos procedimientos establecen de las que permanecen como
 preguntas de investigación para el algoritmo de cavidades.
 // P001:184-234; P005:29-120.
 
+= Linaje del trabajo <sec:ta-linaje>
+
+Esta tesis continúa una línea de investigación del Laboratorio de Meshing de la
+Universidad de Chile, bajo la guía de la profesora Hitschfeld. El primer
+eslabón es la tesis doctoral de Salinas-Fernández (2025), titulada
+_Polygonal/polyhedral mesh generation from Delaunay tessellations_, que
+presenta Polylla para mallas bidimensionales y una versión tridimensional
+preliminar, junto con una implementación en GPU y una estructura compacta de
+semiaristas @salinasfernandez2025phd.
+// Handle UChile 2250/205482 (resumen leído 2026-12-08). El PDF no está en el
+// workspace: no se describe más que lo que declara el resumen.
+
+El segundo eslabón es el trabajo de Álvarez, coautora de la evaluación de
+Polylla 3D Face con Salinas-Fernández e Hitschfeld-Kahler
+@salinasfernandez2025exploring. Su memoria de título amplía esa versión
+tridimensional. #pendiente[Citar y resumir la memoria de Magdalena Álvarez
+  (Universidad de Chile): título, año, grado y resultados sobre los criterios
+  de unión Face y Edge. El PDF no está disponible localmente y la ficha del DCC
+  no confirma la autoría (docs/antecedente-alvarez.md del repositorio de
+  experimentos), por lo que no se agrega entrada bibliográfica ni se describe
+  su contenido hasta verificarlo.]
+// TODO(cita): memoria de Álvarez; agregar la entrada a literatura/papers.json
+// cuando existan título, año y URL verificables.
+
+El código de los dos antecedentes es público y sirve como referencia de los
+comparadores de esta tesis. El prototipo de Salinas-Fernández
+(`ssalinasfe/3D-Polylla`) corresponde al _commit_ `1c6e488` (30 de noviembre
+de 2022), que es también la punta de la rama `main` de la bifurcación de
+Álvarez, `Magdalena-Alvarez/3D-Polylla`, cuya rama `new_version` termina en `c1158b1`
+(11 de septiembre de 2024) y es su última versión con comparadores y
+reparación recursiva#footnote[Revisiones fijadas en
+  `https://github.com/Magdalena-Alvarez/3D-Polylla/tree/c1158b1345584dde909834d9cd298aeb3f2c181d`.
+  Registro: `docs/antecedente-alvarez.md` del repositorio de experimentos.].
+En la bifurcación, Face expone seis criterios de unión (`a`, `r`, `R`, `tra`,
+`are1` y `are2`, según su nomenclatura) y Edge uno solo, la arista más larga.
+Un séptimo criterio Face, `are3`, está implementado pero comentado en el
+despachador, por lo que no es ejecutable. Entre `main` y `new_version`, los
+cambios de la implementación de Edge se limitan a la exportación OFF, de modo
+que Edge permanece estable entre ambos.
+
+El registro de la reconstrucción de los comparadores señala dos diferencias de la
+reparación de Face de la bifurcación respecto de P005 (@sec:ta-pasos-face). La primera es que ordena
+(`.sort()`) las incidencias de la arista antes de elegir la cara central, pero
+los identificadores no codifican el ciclo alrededor de la arista, de modo que
+ese orden contradice el orden cíclico que P005 supone
+@salinasfernandez2025exploring. La segunda es que conserva la cara barrera como
+semilla y usa un divisor $k-1$ para elegir la cara de corte, mientras que el
+Algoritmo 4 de P005 (versión ampliada) corta la cara $f_m$ y recorre desde los
+dos tetraedros adyacentes @salinasfernandez2025exploringpreprint. En una
+muestra de humo de 156 ejecuciones (cuatro familias, semilla 1, 500, 1.000 y
+5.000 vértices objetivo), el código de Álvarez completó 36 de 72 particiones
+Face y solo 4 pasaron la verificación topológica de la campaña, mientras que
+los dos criterios Edge entregaron las mismas 12 pertenencias. La tesis incluye,
+por ello, una reconstrucción propia del Algoritmo 4 como comparador adicional;
+esos resultados corresponden a una campaña pendiente (@sec:ex-tablas).
+// Fuentes: docs/antecedente-alvarez.md (tabla de ramas, criterios, cobertura
+// del humo C1, .sort() y semillas); la afirmación sobre semillas del prototipo
+// de Salinas queda fuera hasta verificarla en 1c6e488.
+
 = Polylla en dos dimensiones <sec:ta-polylla-2d>
 
 == Caminos de propagación y regiones terminales <sec:ta-lepp>
